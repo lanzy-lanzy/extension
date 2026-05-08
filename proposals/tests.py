@@ -431,6 +431,11 @@ class ProposalTwoStageWorkflowViewTests(TestCase):
         self.assertContains(response, 'Date Completed')
         self.assertContains(response, 'name="date_started"')
         self.assertContains(response, 'name="date_completed"')
+        self.assertContains(response, 'Researcher/s')
+        self.assertContains(response, 'Presenter')
+        self.assertContains(response, 'Activity/Event Where Presented')
+        self.assertContains(response, 'Author/s')
+        self.assertContains(response, 'Name of Journal')
 
     def test_staff_can_submit_on_behalf_of_faculty(self):
         self.client.login(username='workflow-staff-view', password='password')
@@ -459,6 +464,11 @@ class ProposalTwoStageWorkflowViewTests(TestCase):
                 budget_pdf='',
                 full_paper='',
                 certificate_of_publication='',
+                authors='Ana Bell Valdez; John P. Yular',
+                journal_name='Current Research in Language, Literature and Education',
+                publication_year='2026',
+                school='JHCSC',
+                volume_issue='Vol. 7, No. 1',
             ),
         )
 
@@ -481,6 +491,11 @@ class ProposalTwoStageWorkflowViewTests(TestCase):
                 budget_pdf='',
                 full_paper='',
                 certificate_of_publication='',
+                authors='Ana Bell Valdez; John P. Yular',
+                journal_name='Current Research in Language, Literature and Education',
+                publication_year='2026',
+                school='JHCSC',
+                volume_issue='Vol. 7, No. 1',
             ),
         )
 
@@ -503,6 +518,10 @@ class ProposalTwoStageWorkflowViewTests(TestCase):
                 full_description='',
                 proposal_document='',
                 budget_pdf='',
+                presenter='Dr. Maria Santos',
+                presentation_event='Annual Research Congress',
+                date_presented='2026-03-15',
+                presentation_venue='JHCSC Main Campus',
                 certificate_of_appearance=SimpleUploadedFile(
                     'appearance.pdf',
                     b'%PDF-1.4 appearance',
@@ -530,6 +549,107 @@ class ProposalTwoStageWorkflowViewTests(TestCase):
         self.assertRedirects(response, reverse('proposal_list'))
         self.assertEqual(created.project_progress_status, ProjectProgressStatus.PRESENTED)
         self.assertEqual(created.full_description, '')
+
+    def test_completed_submission_stores_report_table_metadata(self):
+        self.client.login(username='workflow-faculty-view', password='password')
+
+        response = self.client.post(
+            reverse('proposal_create'),
+            self.proposal_payload(
+                project_status=ProjectProgressStatus.COMPLETED,
+                full_description='',
+                proposal_document='',
+                budget_pdf='',
+                researchers='Dr. Clara Reyes; Prof. Milo Tan',
+                date_started='2026-01-10',
+                date_completed='2026-02-20',
+                progress_report=SimpleUploadedFile(
+                    'terminal-report.pdf',
+                    b'%PDF-1.4 terminal report',
+                    content_type='application/pdf',
+                ),
+            ),
+        )
+
+        created = Proposal.objects.get(title='Submitted Workflow Proposal')
+        self.assertRedirects(response, reverse('proposal_list'))
+        self.assertEqual(created.project_progress_status, ProjectProgressStatus.COMPLETED)
+        self.assertEqual(created.researchers, 'Dr. Clara Reyes; Prof. Milo Tan')
+        self.assertEqual(created.date_started, date(2026, 1, 10))
+        self.assertEqual(created.date_completed, date(2026, 2, 20))
+
+    def test_presented_submission_stores_report_table_metadata_and_syncs_completed_date(self):
+        self.client.login(username='workflow-faculty-view', password='password')
+
+        response = self.client.post(
+            reverse('proposal_create'),
+            self.proposal_payload(
+                project_status=ProjectProgressStatus.PRESENTED,
+                full_description='',
+                proposal_document='',
+                budget_pdf='',
+                presenter='Dr. Maria Santos',
+                presentation_event='Annual Research Congress',
+                date_presented='2026-03-15',
+                presentation_venue='JHCSC Main Campus',
+                certificate_of_appearance=SimpleUploadedFile(
+                    'appearance.pdf',
+                    b'%PDF-1.4 appearance',
+                    content_type='application/pdf',
+                ),
+                certificate_of_participation=SimpleUploadedFile(
+                    'participation.pdf',
+                    b'%PDF-1.4 participation',
+                    content_type='application/pdf',
+                ),
+                abstract_document=SimpleUploadedFile(
+                    'abstract.pdf',
+                    b'%PDF-1.4 abstract',
+                    content_type='application/pdf',
+                ),
+                conference_proceedings=SimpleUploadedFile(
+                    'proceedings.pdf',
+                    b'%PDF-1.4 proceedings',
+                    content_type='application/pdf',
+                ),
+            ),
+        )
+
+        created = Proposal.objects.get(title='Submitted Workflow Proposal')
+        self.assertRedirects(response, reverse('proposal_list'))
+        self.assertEqual(created.project_progress_status, ProjectProgressStatus.PRESENTED)
+        self.assertEqual(created.presenter, 'Dr. Maria Santos')
+        self.assertEqual(created.presentation_event, 'Annual Research Congress')
+        self.assertEqual(created.date_presented, date(2026, 3, 15))
+        self.assertEqual(created.date_completed, date(2026, 3, 15))
+        self.assertEqual(created.presentation_venue, 'JHCSC Main Campus')
+
+    def test_published_submission_stores_report_table_metadata(self):
+        self.client.login(username='workflow-faculty-view', password='password')
+
+        response = self.client.post(
+            reverse('proposal_create'),
+            self.proposal_payload(
+                project_status=ProjectProgressStatus.PUBLISHED,
+                full_description='',
+                proposal_document='',
+                budget_pdf='',
+                authors='Ana Bell Valdez; John P. Yular',
+                journal_name='Current Research in Language, Literature and Education',
+                publication_year='2026',
+                school='JHCSC',
+                volume_issue='Vol. 7, No. 1',
+            ),
+        )
+
+        created = Proposal.objects.get(title='Submitted Workflow Proposal')
+        self.assertRedirects(response, reverse('proposal_list'))
+        self.assertEqual(created.project_progress_status, ProjectProgressStatus.PUBLISHED)
+        self.assertEqual(created.authors, 'Ana Bell Valdez; John P. Yular')
+        self.assertEqual(created.journal_name, 'Current Research in Language, Literature and Education')
+        self.assertEqual(created.publication_year, 2026)
+        self.assertEqual(created.school, 'JHCSC')
+        self.assertEqual(created.volume_issue, 'Vol. 7, No. 1')
 
     def test_ongoing_submission_requires_full_description(self):
         self.client.login(username='workflow-faculty-view', password='password')
@@ -666,6 +786,11 @@ class ProposalTwoStageWorkflowViewTests(TestCase):
                 full_description='',
                 proposal_document='',
                 budget_pdf='',
+                authors='Ana Bell Valdez; John P. Yular',
+                journal_name='Current Research in Language, Literature and Education',
+                publication_year='2026',
+                school='JHCSC',
+                volume_issue='Vol. 7, No. 1',
                 full_paper=SimpleUploadedFile(
                     'full-paper.pdf',
                     b'%PDF-1.4 full paper',
@@ -849,45 +974,107 @@ class ProposalTwoStageWorkflowViewTests(TestCase):
         self.assertContains(response, 'progress_status=PRESENTED')
         self.assertContains(response, 'progress_status=PUBLISHED')
 
-    def test_historical_status_tables_align_lifecycle_dates(self):
+    def test_completed_status_filter_uses_completed_report_table_columns(self):
         self.proposal.status = ProposalStatus.APPROVED
+        self.proposal.project_progress_status = ProjectProgressStatus.COMPLETED
+        self.proposal.researchers = 'Dr. Clara Reyes; Prof. Milo Tan'
         self.proposal.date_started = date(2026, 1, 10)
         self.proposal.date_completed = date(2026, 2, 20)
+        self.proposal.save()
         self.client.login(username='workflow-staff-view', password='password')
 
-        for progress_status in [
-            ProjectProgressStatus.COMPLETED,
-            ProjectProgressStatus.PRESENTED,
-            ProjectProgressStatus.PUBLISHED,
-        ]:
-            with self.subTest(progress_status=progress_status):
-                self.proposal.project_progress_status = progress_status
-                self.proposal.save()
+        response = self.client.get(
+            reverse('proposal_list'),
+            {
+                'status': ProposalStatus.APPROVED,
+                'progress_status': ProjectProgressStatus.COMPLETED,
+            },
+        )
+        parser = ProposalListTableParser()
+        parser.feed(response.content.decode())
 
-                response = self.client.get(
-                    reverse('proposal_list'),
-                    {
-                        'status': ProposalStatus.APPROVED,
-                        'progress_status': progress_status,
-                    },
-                )
-                parser = ProposalListTableParser()
-                parser.feed(response.content.decode())
+        self.assertEqual(
+            parser.headers,
+            ['No.', 'Title of Research', 'Researcher/s', 'Date Started', 'Date Completed', 'View'],
+        )
+        self.assertEqual(len(parser.rows[0]), len(parser.headers))
+        self.assertEqual(parser.rows[0][0], '1')
+        self.assertIn('Two Stage Review Proposal', parser.rows[0][1])
+        self.assertIn('Dr. Clara Reyes; Prof. Milo Tan', parser.rows[0][2])
+        self.assertIn('Jan 10, 2026', parser.rows[0][3])
+        self.assertIn('Feb 20, 2026', parser.rows[0][4])
 
-                self.assertEqual(
-                    parser.headers,
-                    [
-                        'Project Details',
-                        'DATE STARTED',
-                        'DATE COMPLETED',
-                        'Project Status',
-                        'Action',
-                    ],
-                )
-                self.assertEqual(len(parser.rows[0]), len(parser.headers))
-                self.assertIn('Jan 10, 2026', parser.rows[0][1])
-                self.assertIn('Feb 20, 2026', parser.rows[0][2])
-                self.assertIn(ProjectProgressStatus(progress_status).label, parser.rows[0][3])
+    def test_presented_status_filter_uses_presented_report_table_columns(self):
+        self.proposal.status = ProposalStatus.APPROVED
+        self.proposal.project_progress_status = ProjectProgressStatus.PRESENTED
+        self.proposal.presenter = 'Dr. Maria Santos'
+        self.proposal.presentation_event = 'Annual Research Congress'
+        self.proposal.date_presented = date(2026, 3, 15)
+        self.proposal.presentation_venue = 'JHCSC Main Campus'
+        self.proposal.save()
+        self.client.login(username='workflow-staff-view', password='password')
+
+        response = self.client.get(
+            reverse('proposal_list'),
+            {
+                'status': ProposalStatus.APPROVED,
+                'progress_status': ProjectProgressStatus.PRESENTED,
+            },
+        )
+        parser = ProposalListTableParser()
+        parser.feed(response.content.decode())
+
+        self.assertEqual(
+            parser.headers,
+            [
+                'No.',
+                'Title of Research',
+                'Presenter',
+                'Activity/Event Where Presented',
+                'Date Presented',
+                'Venue',
+                'View',
+            ],
+        )
+        self.assertEqual(len(parser.rows[0]), len(parser.headers))
+        self.assertIn('Two Stage Review Proposal', parser.rows[0][1])
+        self.assertIn('Dr. Maria Santos', parser.rows[0][2])
+        self.assertIn('Annual Research Congress', parser.rows[0][3])
+        self.assertIn('Mar 15, 2026', parser.rows[0][4])
+        self.assertIn('JHCSC Main Campus', parser.rows[0][5])
+
+    def test_published_status_filter_uses_published_report_table_columns(self):
+        self.proposal.status = ProposalStatus.APPROVED
+        self.proposal.project_progress_status = ProjectProgressStatus.PUBLISHED
+        self.proposal.authors = 'Ana Bell Valdez; John P. Yular'
+        self.proposal.journal_name = 'Current Research in Language, Literature and Education'
+        self.proposal.publication_year = 2026
+        self.proposal.school = 'JHCSC'
+        self.proposal.volume_issue = 'Vol. 7, No. 1'
+        self.proposal.save()
+        self.client.login(username='workflow-staff-view', password='password')
+
+        response = self.client.get(
+            reverse('proposal_list'),
+            {
+                'status': ProposalStatus.APPROVED,
+                'progress_status': ProjectProgressStatus.PUBLISHED,
+            },
+        )
+        parser = ProposalListTableParser()
+        parser.feed(response.content.decode())
+
+        self.assertEqual(
+            parser.headers,
+            ['No.', 'Title', 'Author', 'Name of Journal', 'Year of Publication', 'School', 'Volume No./Issue', 'View'],
+        )
+        self.assertEqual(len(parser.rows[0]), len(parser.headers))
+        self.assertIn('Two Stage Review Proposal', parser.rows[0][1])
+        self.assertIn('Ana Bell Valdez; John P. Yular', parser.rows[0][2])
+        self.assertIn('Current Research in Language, Literature and Education', parser.rows[0][3])
+        self.assertIn('2026', parser.rows[0][4])
+        self.assertIn('JHCSC', parser.rows[0][5])
+        self.assertIn('Vol. 7, No. 1', parser.rows[0][6])
 
     def test_tracking_dashboard_shows_document_status_and_latest_event(self):
         self.proposal.status = ProposalStatus.APPROVED

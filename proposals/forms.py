@@ -62,6 +62,90 @@ class ProposalForm(forms.ModelForm):
             'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition'
         })
     )
+    researchers = forms.CharField(
+        required=False,
+        label='Researcher/s',
+        widget=forms.Textarea(attrs={
+            'rows': 3,
+            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition resize-none',
+            'placeholder': 'Enter researcher names'
+        })
+    )
+    presenter = forms.CharField(
+        required=False,
+        label='Presenter',
+        widget=forms.TextInput(attrs={
+            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition',
+            'placeholder': 'Presenter name'
+        })
+    )
+    presentation_event = forms.CharField(
+        required=False,
+        label='Activity/Event Where Presented',
+        widget=forms.TextInput(attrs={
+            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition',
+            'placeholder': 'Conference, forum, or event name'
+        })
+    )
+    date_presented = forms.DateField(
+        required=False,
+        label='Date Presented',
+        widget=forms.DateInput(attrs={
+            'type': 'date',
+            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition'
+        })
+    )
+    presentation_venue = forms.CharField(
+        required=False,
+        label='Venue',
+        widget=forms.TextInput(attrs={
+            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition',
+            'placeholder': 'Presentation venue'
+        })
+    )
+    authors = forms.CharField(
+        required=False,
+        label='Author/s',
+        widget=forms.Textarea(attrs={
+            'rows': 3,
+            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition resize-none',
+            'placeholder': 'Enter author names'
+        })
+    )
+    journal_name = forms.CharField(
+        required=False,
+        label='Name of Journal',
+        widget=forms.TextInput(attrs={
+            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition',
+            'placeholder': 'Journal name'
+        })
+    )
+    publication_year = forms.IntegerField(
+        required=False,
+        label='Year of Publication',
+        widget=forms.NumberInput(attrs={
+            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition',
+            'placeholder': '2026',
+            'min': '1900',
+            'max': '2100'
+        })
+    )
+    school = forms.CharField(
+        required=False,
+        label='School',
+        widget=forms.TextInput(attrs={
+            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition',
+            'placeholder': 'School or campus'
+        })
+    )
+    volume_issue = forms.CharField(
+        required=False,
+        label='Volume No./Issue',
+        widget=forms.TextInput(attrs={
+            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition',
+            'placeholder': 'Vol. 7, No. 1'
+        })
+    )
 
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -111,7 +195,9 @@ class ProposalForm(forms.ModelForm):
         fields = ['title', 'abstract', 'full_description', 'proposal_type',
                   'research_staff', 'proposal_document', 'budget_pdf', 'supporting_image', 'faculty_author',
                   'progress_report', 'abstract_document', 'certificate_of_appearance', 'certificate_of_participation', 'conference_proceedings',
-                  'full_paper', 'certificate_of_publication', 'date_started', 'date_completed']
+                  'full_paper', 'certificate_of_publication', 'date_started', 'date_completed',
+                  'researchers', 'presenter', 'presentation_event', 'date_presented', 'presentation_venue',
+                  'authors', 'journal_name', 'publication_year', 'school', 'volume_issue']
         widgets = {
             'title': forms.TextInput(attrs={
                 'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition',
@@ -183,6 +269,31 @@ class ProposalForm(forms.ModelForm):
         if project_status != ProjectProgressStatus.ONGOING:
             cleaned_data['full_description'] = cleaned_data.get('full_description') or ''
 
+        required_report_fields = {
+            ProjectProgressStatus.COMPLETED: [
+                ('researchers', 'Researcher/s is required for Completed status.'),
+                ('date_started', 'Date started is required for Completed status.'),
+                ('date_completed', 'Date completed is required for Completed status.'),
+            ],
+            ProjectProgressStatus.PRESENTED: [
+                ('presenter', 'Presenter is required for Presented status.'),
+                ('presentation_event', 'Activity/Event Where Presented is required for Presented status.'),
+                ('date_presented', 'Date presented is required for Presented status.'),
+                ('presentation_venue', 'Venue is required for Presented status.'),
+            ],
+            ProjectProgressStatus.PUBLISHED: [
+                ('authors', 'Author/s is required for Published status.'),
+                ('journal_name', 'Name of Journal is required for Published status.'),
+                ('publication_year', 'Year of Publication is required for Published status.'),
+                ('school', 'School is required for Published status.'),
+                ('volume_issue', 'Volume No./Issue is required for Published status.'),
+            ],
+        }
+        for field, message in required_report_fields.get(project_status, []):
+            value = cleaned_data.get(field)
+            if value is None or (isinstance(value, str) and not value.strip()):
+                self.add_error(field, message)
+
         for field in REQUIRED_DOCUMENTS_BY_STATUS.get(project_status, []):
             if field in self.fields and not self._has_file(field, cleaned_data):
                 label = DOCUMENT_ERROR_LABELS.get(field, self.fields[field].label or field.replace('_', ' ').title())
@@ -203,6 +314,8 @@ class ProposalForm(forms.ModelForm):
         proposal.project_progress_status = self.cleaned_data.get('project_status', '')
         proposal.date_started = self.cleaned_data.get('date_started')
         proposal.date_completed = self.cleaned_data.get('date_completed')
+        if proposal.project_progress_status == ProjectProgressStatus.PRESENTED:
+            proposal.date_completed = self.cleaned_data.get('date_presented')
         if commit:
             proposal.save()
         return proposal

@@ -213,9 +213,22 @@
                                 {% endif %}
                             </div>
 
-                            <div>
+                            <div x-show="projectStatus === 'COMPLETED'" x-cloak>
+                                <label for="id_researchers" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                    Researcher/s <span class="text-red-500">*</span>
+                                </label>
+                                {{ form.researchers }}
+                                {% if form.researchers.errors %}
+                                <p class="text-red-500 text-sm mt-1.5 flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    {{ form.researchers.errors.0 }}
+                                </p>
+                                {% endif %}
+                            </div>
+
+                            <div x-show="projectStatus === 'COMPLETED'" x-cloak>
                                 <label for="id_date_started" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                    Date Started
+                                    Date Started <span class="text-red-500">*</span>
                                 </label>
                                 {{ form.date_started }}
                                 {% if form.date_started.errors %}
@@ -226,15 +239,132 @@
                                 {% endif %}
                             </div>
 
-                            <div>
+                            <div x-show="projectStatus === 'COMPLETED'" x-cloak>
                                 <label for="id_date_completed" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                    Date Completed
+                                    Date Completed <span class="text-red-500">*</span>
                                 </label>
                                 {{ form.date_completed }}
                                 {% if form.date_completed.errors %}
                                 <p class="text-red-500 text-sm mt-1.5 flex items-center gap-1">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                                     {{ form.date_completed.errors.0 }}
+                                </p>
+                                {% endif %}
+                            </div>
+
+                            <div x-show="projectStatus === 'PRESENTED'" x-cloak>
+                                <label for="id_presenter" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                    Presenter <span class="text-red-500">*</span>
+                                </label>
+                                {{ form.presenter }}
+                                {% if form.presenter.errors %}
+                                <p class="text-red-500 text-sm mt-1.5 flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    {{ form.presenter.errors.0 }}
+                                </p>
+                                {% endif %}
+                            </div>
+
+                            <div x-show="projectStatus === 'PRESENTED'" x-cloak>
+                                <label for="id_presentation_event" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                    Activity/Event Where Presented <span class="text-red-500">*</span>
+                                </label>
+                                {{ form.presentation_event }}
+                                {% if form.presentation_event.errors %}
+                                <p class="text-red-500 text-sm mt-1.5 flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    {{ form.presentation_event.errors.0 }}
+                                </p>
+                                {% endif %}
+                            </div>
+
+                            <div x-show="projectStatus === 'PRESENTED'" x-cloak>
+                                <label for="id_date_presented" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                    Date Presented <span class="text-red-500">*</span>
+                                </label>
+                                {{ form.date_presented }}
+                                {% if form.date_presented.errors %}
+                                <p class="text-red-500 text-sm mt-1.5 flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    {{ form.date_presented.errors.0 }}
+                                </p>
+                                {% endif %}
+                            </div>
+
+                            <div x-show="projectStatus === 'PRESENTED'" x-cloak>
+                                <label for="id_presentation_venue" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                    Venue <span class="text-red-500">*</span>
+                                </label>
+                                {{ form.presentation_venue }}
+                                {% if form.presentation_venue.errors %}
+                                <p class="text-red-500 text-sm mt-1.5 flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    {{ form.presentation_venue.errors.0 }}
+                                </p>
+                                {% endif %}
+                            </div>
+
+                            <div x-show="projectStatus === 'PUBLISHED'" x-cloak>
+                                <label for="id_authors" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                    Author/s <span class="text-red-500">*</span>
+                                </label>
+                                {{ form.authors }}
+                                {% if form.authors.errors %}
+                                <p class="text-red-500 text-sm mt-1.5 flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    {{ form.authors.errors.0 }}
+                                </p>
+                                {% endif %}
+                            </div>
+
+                            <div x-show="projectStatus === 'PUBLISHED'" x-cloak>
+                                <label for="id_journal_name" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                    Name of Journal <span class="text-red-500">*</span>
+                                </label>
+                                {{ form.journal_name }}
+                                {% if form.journal_name.errors %}
+                                <p class="text-red-500 text-sm mt-1.5 flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    {{ form.journal_name.errors.0 }}
+                                </p>
+                                {% endif %}
+                            </div>
+
+                            <div x-show="projectStatus === 'PUBLISHED'" x-cloak>
+                                <label for="id_publication_year" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                    Year of Publication <span class="text-red-500">*</span>
+                                </label>
+                                {{ form.publication_year }}
+                                {% if form.publication_year.errors %}
+                                <p class="text-red-500 text-sm mt-1.5 flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    {{ form.publication_year.errors.0 }}
+                                </p>
+                                {% endif %}
+                            </div>
+
+                            <div x-show="projectStatus === 'PUBLISHED'" x-cloak>
+                                <label for="id_school" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                    School <span class="text-red-500">*</span>
+                                </label>
+                                {{ form.school }}
+                                {% if form.school.errors %}
+                                <p class="text-red-500 text-sm mt-1.5 flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    {{ form.school.errors.0 }}
+                                </p>
+                                {% endif %}
+                            </div>
+
+                            <div x-show="projectStatus === 'PUBLISHED'" x-cloak>
+                                <label for="id_volume_issue" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                    Volume No./Issue <span class="text-red-500">*</span>
+                                </label>
+                                {{ form.volume_issue }}
+                                {% if form.volume_issue.errors %}
+                                <p class="text-red-500 text-sm mt-1.5 flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    {{ form.volume_issue.errors.0 }}
                                 </p>
                                 {% endif %}
                             </div>
