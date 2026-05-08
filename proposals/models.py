@@ -111,6 +111,8 @@ class Proposal(models.Model):
         choices=ProjectProgressStatus.choices,
         blank=True
     )
+    date_started = models.DateField(blank=True, null=True)
+    date_completed = models.DateField(blank=True, null=True)
     progress_report = models.FileField(upload_to='proposals/progress_reports/', blank=True, null=True)
     abstract_document = models.FileField(upload_to='proposals/abstracts/', blank=True, null=True)
     certificate_of_appearance = models.FileField(upload_to='proposals/certificates/', blank=True, null=True)

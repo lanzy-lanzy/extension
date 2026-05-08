@@ -1,4 +1,6 @@
 import tempfile
+from datetime import date
+from html.parser import HTMLParser
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
@@ -17,6 +19,54 @@ from .models import (
     ProposalTrackingEvent,
     ProposalTrackingEventType,
 )
+
+
+class ProposalListTableParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.in_table = False
+        self.in_thead = False
+        self.in_tbody = False
+        self.in_cell = False
+        self.current_cell = []
+        self.current_row = []
+        self.headers = []
+        self.rows = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'table' and not self.in_table:
+            self.in_table = True
+        elif self.in_table and tag == 'thead':
+            self.in_thead = True
+        elif self.in_table and tag == 'tbody':
+            self.in_tbody = True
+        elif self.in_table and tag == 'tr':
+            self.current_row = []
+        elif self.in_table and tag in {'th', 'td'}:
+            self.in_cell = True
+            self.current_cell = []
+
+    def handle_endtag(self, tag):
+        if self.in_table and tag in {'th', 'td'} and self.in_cell:
+            text = ' '.join(''.join(self.current_cell).split())
+            self.current_row.append(text)
+            self.in_cell = False
+        elif self.in_table and tag == 'tr' and self.current_row:
+            if self.in_thead:
+                self.headers = self.current_row
+            elif self.in_tbody:
+                self.rows.append(self.current_row)
+            self.current_row = []
+        elif self.in_table and tag == 'thead':
+            self.in_thead = False
+        elif self.in_table and tag == 'tbody':
+            self.in_tbody = False
+        elif self.in_table and tag == 'table':
+            self.in_table = False
+
+    def handle_data(self, data):
+        if self.in_cell:
+            self.current_cell.append(data)
 
 
 @override_settings(MEDIA_ROOT=tempfile.mkdtemp())
@@ -371,6 +421,16 @@ class ProposalTwoStageWorkflowViewTests(TestCase):
                 description__icontains='Proposal Document',
             ).exists()
         )
+
+    def test_proposal_create_shows_lifecycle_date_fields(self):
+        self.client.login(username='workflow-faculty-view', password='password')
+
+        response = self.client.get(reverse('proposal_create'))
+
+        self.assertContains(response, 'Date Started')
+        self.assertContains(response, 'Date Completed')
+        self.assertContains(response, 'name="date_started"')
+        self.assertContains(response, 'name="date_completed"')
 
     def test_staff_can_submit_on_behalf_of_faculty(self):
         self.client.login(username='workflow-staff-view', password='password')
@@ -788,6 +848,48 @@ class ProposalTwoStageWorkflowViewTests(TestCase):
         self.assertContains(response, 'progress_status=COMPLETED')
         self.assertContains(response, 'progress_status=PRESENTED')
         self.assertContains(response, 'progress_status=PUBLISHED')
+
+    def test_historical_status_tables_align_lifecycle_dates(self):
+        self.proposal.status = ProposalStatus.APPROVED
+        self.proposal.date_started = date(2026, 1, 10)
+        self.proposal.date_completed = date(2026, 2, 20)
+        self.client.login(username='workflow-staff-view', password='password')
+
+        for progress_status in [
+            ProjectProgressStatus.COMPLETED,
+            ProjectProgressStatus.PRESENTED,
+            ProjectProgressStatus.PUBLISHED,
+        ]:
+            with self.subTest(progress_status=progress_status):
+                self.proposal.project_progress_status = progress_status
+                self.proposal.save()
+
+                response = self.client.get(
+                    reverse('proposal_list'),
+                    {
+                        'status': ProposalStatus.APPROVED,
+                        'progress_status': progress_status,
+                    },
+                )
+                parser = ProposalListTableParser()
+                parser.feed(response.content.decode())
+
+                self.assertEqual(
+                    parser.headers,
+                    [
+                        'Project Details',
+                        'DATE STARTED',
+                        'DATE COMPLETED',
+                        'Review Status',
+                        'Project Status',
+                        'Action',
+                    ],
+                )
+                self.assertEqual(len(parser.rows[0]), len(parser.headers))
+                self.assertIn('Jan 10, 2026', parser.rows[0][1])
+                self.assertIn('Feb 20, 2026', parser.rows[0][2])
+                self.assertIn('Approved by Admin', parser.rows[0][3])
+                self.assertIn(ProjectProgressStatus(progress_status).label, parser.rows[0][4])
 
     def test_tracking_dashboard_shows_document_status_and_latest_event(self):
         self.proposal.status = ProposalStatus.APPROVED

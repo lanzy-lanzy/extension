@@ -213,6 +213,32 @@
                                 {% endif %}
                             </div>
 
+                            <div>
+                                <label for="id_date_started" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                    Date Started
+                                </label>
+                                {{ form.date_started }}
+                                {% if form.date_started.errors %}
+                                <p class="text-red-500 text-sm mt-1.5 flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    {{ form.date_started.errors.0 }}
+                                </p>
+                                {% endif %}
+                            </div>
+
+                            <div>
+                                <label for="id_date_completed" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                    Date Completed
+                                </label>
+                                {{ form.date_completed }}
+                                {% if form.date_completed.errors %}
+                                <p class="text-red-500 text-sm mt-1.5 flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    {{ form.date_completed.errors.0 }}
+                                </p>
+                                {% endif %}
+                            </div>
+
                             <!-- Research Staff (conditional) -->
                             {% if user.is_admin or user.is_research_staff %}
                             <div>

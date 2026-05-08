@@ -20,7 +20,13 @@ class ProposalAdmin(admin.ModelAdmin):
             'fields': ('proposal_document', 'budget_pdf', 'supporting_image')
         }),
         ('Review', {
-            'fields': ('status', 'reviewed_by', 'review_notes', 'reviewed_at')
+            'fields': ('status', 'recommended_by', 'recommendation_notes', 'recommended_at', 'reviewed_by', 'review_notes', 'reviewed_at')
+        }),
+        ('Project Progress', {
+            'fields': ('project_progress_status', 'date_started', 'date_completed')
+        }),
+        ('Project Files', {
+            'fields': ('progress_report', 'abstract_document', 'certificate_of_appearance', 'certificate_of_participation', 'conference_proceedings', 'full_paper', 'certificate_of_publication')
         }),
         ('Timestamps', {
             'fields': ('date_submitted', 'date_updated'),

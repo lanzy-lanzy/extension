@@ -46,12 +46,30 @@ class ProposalForm(forms.ModelForm):
             'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition bg-white'
         })
     )
+    date_started = forms.DateField(
+        required=False,
+        label='Date Started',
+        widget=forms.DateInput(attrs={
+            'type': 'date',
+            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition'
+        })
+    )
+    date_completed = forms.DateField(
+        required=False,
+        label='Date Completed',
+        widget=forms.DateInput(attrs={
+            'type': 'date',
+            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition'
+        })
+    )
 
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.user = user
         if self.instance and self.instance.pk and not self.is_bound:
             self.fields['project_status'].initial = self.instance.project_progress_status
+            self.fields['date_started'].initial = self.instance.date_started
+            self.fields['date_completed'].initial = self.instance.date_completed
 
         for field in [
             'research_staff',
@@ -93,7 +111,7 @@ class ProposalForm(forms.ModelForm):
         fields = ['title', 'abstract', 'full_description', 'proposal_type',
                   'research_staff', 'proposal_document', 'budget_pdf', 'supporting_image', 'faculty_author',
                   'progress_report', 'abstract_document', 'certificate_of_appearance', 'certificate_of_participation', 'conference_proceedings',
-                  'full_paper', 'certificate_of_publication']
+                  'full_paper', 'certificate_of_publication', 'date_started', 'date_completed']
         widgets = {
             'title': forms.TextInput(attrs={
                 'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition',
@@ -183,6 +201,8 @@ class ProposalForm(forms.ModelForm):
     def save(self, commit=True):
         proposal = super().save(commit=False)
         proposal.project_progress_status = self.cleaned_data.get('project_status', '')
+        proposal.date_started = self.cleaned_data.get('date_started')
+        proposal.date_completed = self.cleaned_data.get('date_completed')
         if commit:
             proposal.save()
         return proposal
