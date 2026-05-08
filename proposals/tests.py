@@ -880,7 +880,6 @@ class ProposalTwoStageWorkflowViewTests(TestCase):
                         'Project Details',
                         'DATE STARTED',
                         'DATE COMPLETED',
-                        'Review Status',
                         'Project Status',
                         'Action',
                     ],
@@ -888,8 +887,7 @@ class ProposalTwoStageWorkflowViewTests(TestCase):
                 self.assertEqual(len(parser.rows[0]), len(parser.headers))
                 self.assertIn('Jan 10, 2026', parser.rows[0][1])
                 self.assertIn('Feb 20, 2026', parser.rows[0][2])
-                self.assertIn('Approved by Admin', parser.rows[0][3])
-                self.assertIn(ProjectProgressStatus(progress_status).label, parser.rows[0][4])
+                self.assertIn(ProjectProgressStatus(progress_status).label, parser.rows[0][3])
 
     def test_tracking_dashboard_shows_document_status_and_latest_event(self):
         self.proposal.status = ProposalStatus.APPROVED
