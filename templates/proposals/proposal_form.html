@@ -77,10 +77,10 @@
         <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div>
                 <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">
-                    {% if proposal %}Edit Proposal{% else %}Create New Proposal{% endif %}
+                    {% if proposal %}Edit Proposal{% else %}<span x-text="formHeaderTitle">New Proposal</span>{% endif %}
                 </h1>
                 <p class="mt-1 text-slate-500 text-sm max-w-xl">
-                    {% if proposal %}Update your proposal details and documents.{% else %}Fill out the form below to submit your research or extension proposal for administrative review.{% endif %}
+                    {% if proposal %}Update your proposal details and documents.{% else %}<span x-text="formHeaderSubtitle">Submit a new research or extension proposal for review.</span>{% endif %}
                 </p>
             </div>
             <a href="{% url 'proposal_list' %}"
@@ -182,7 +182,7 @@
                                  :class="shakeTitle && 'animate-shake'"
                                  @animationend="shakeTitle = false">
                                 <label for="id_title" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                    Proposal Title <span class="text-red-500">*</span>
+                                    <span x-text="historicalStatusSelected ? 'Title' : 'Proposal Title'">Proposal Title</span> <span class="text-red-500">*</span>
                                 </label>
                                 {{ form.title }}
                                 {% if form.title.errors %}
@@ -202,7 +202,7 @@
                             <!-- Proposal Type -->
                             <div>
                                 <label for="id_proposal_type" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                    Proposal Type <span class="text-red-500">*</span>
+                                    <span x-text="historicalStatusSelected ? 'Type' : 'Proposal Type'">Proposal Type</span> <span class="text-red-500">*</span>
                                 </label>
                                 {{ form.proposal_type }}
                                 {% if form.proposal_type.errors %}
@@ -1072,6 +1072,25 @@ const STATUS_INFO = {
     'PUBLISHED': { label: 'Published', icon: 'book', color: 'amber', desc: 'Full Paper and Certificate of Publication optional' }
 };
 
+const FORM_HEADER_CONTENT = {
+    'ONGOING': {
+        title: 'New Proposal',
+        subtitle: 'Submit a new research or extension proposal for review.'
+    },
+    'COMPLETED': {
+        title: 'Completion Submission',
+        subtitle: 'Upload terminal reports and completion documents for evaluation.'
+    },
+    'PRESENTED': {
+        title: 'Presentation Submission',
+        subtitle: 'Submit presentation details, certificates, or conference information.'
+    },
+    'PUBLISHED': {
+        title: 'Publication Submission',
+        subtitle: 'Upload publication details and supporting journal documents.'
+    }
+};
+
 function proposalWizard() {
     return {
         currentStep: 1,
@@ -1121,6 +1140,18 @@ function proposalWizard() {
                 }
             }
             return score;
+        },
+
+        get historicalStatusSelected() {
+            return ['COMPLETED', 'PRESENTED', 'PUBLISHED'].includes(this.projectStatus);
+        },
+
+        get formHeaderTitle() {
+            return (FORM_HEADER_CONTENT[this.projectStatus] || FORM_HEADER_CONTENT.ONGOING).title;
+        },
+
+        get formHeaderSubtitle() {
+            return (FORM_HEADER_CONTENT[this.projectStatus] || FORM_HEADER_CONTENT.ONGOING).subtitle;
         },
 
 initWizard() {
