@@ -445,7 +445,7 @@ class ProposalTwoStageWorkflowViewTests(TestCase):
         self.assertContains(response, 'Researcher/s')
         self.assertContains(response, 'Presenter')
         self.assertContains(response, 'Activity/Event Where Presented')
-        self.assertContains(response, 'Author/s')
+        self.assertContains(response, 'Proponent/s')
         self.assertContains(response, 'Name of Journal')
 
     def test_staff_can_submit_on_behalf_of_faculty(self):
@@ -478,7 +478,7 @@ class ProposalTwoStageWorkflowViewTests(TestCase):
                 authors='Ana Bell Valdez; John P. Yular',
                 journal_name='Current Research in Language, Literature and Education',
                 publication_year='2026',
-                school='JHCSC',
+                school='SCS',
                 volume_issue='Vol. 7, No. 1',
             ),
         )
@@ -505,7 +505,7 @@ class ProposalTwoStageWorkflowViewTests(TestCase):
                 authors='Ana Bell Valdez; John P. Yular',
                 journal_name='Current Research in Language, Literature and Education',
                 publication_year='2026',
-                school='JHCSC',
+                school='SCS',
                 volume_issue='Vol. 7, No. 1',
             ),
         )
@@ -648,7 +648,7 @@ class ProposalTwoStageWorkflowViewTests(TestCase):
                 authors='Ana Bell Valdez; John P. Yular',
                 journal_name='Current Research in Language, Literature and Education',
                 publication_year='2026',
-                school='JHCSC',
+                school='SCS',
                 volume_issue='Vol. 7, No. 1',
             ),
         )
@@ -659,7 +659,7 @@ class ProposalTwoStageWorkflowViewTests(TestCase):
         self.assertEqual(created.authors, 'Ana Bell Valdez; John P. Yular')
         self.assertEqual(created.journal_name, 'Current Research in Language, Literature and Education')
         self.assertEqual(created.publication_year, 2026)
-        self.assertEqual(created.school, 'JHCSC')
+        self.assertEqual(created.school, 'SCS')
         self.assertEqual(created.volume_issue, 'Vol. 7, No. 1')
 
     def test_ongoing_submission_requires_full_description(self):
@@ -800,7 +800,7 @@ class ProposalTwoStageWorkflowViewTests(TestCase):
                 authors='Ana Bell Valdez; John P. Yular',
                 journal_name='Current Research in Language, Literature and Education',
                 publication_year='2026',
-                school='JHCSC',
+                school='SCS',
                 volume_issue='Vol. 7, No. 1',
                 full_paper=SimpleUploadedFile(
                     'full-paper.pdf',
@@ -1006,7 +1006,7 @@ class ProposalTwoStageWorkflowViewTests(TestCase):
 
         self.assertEqual(
             parser.headers,
-            ['No.', 'Title of Research', 'Researcher/s', 'Date Started', 'Date Completed', 'View'],
+            ['No.', 'Title of Research', 'Researchers/Proponents', 'Date Started', 'Date Completed', 'View'],
         )
         self.assertEqual(len(parser.rows[0]), len(parser.headers))
         self.assertEqual(parser.rows[0][0], '1')
@@ -1060,7 +1060,7 @@ class ProposalTwoStageWorkflowViewTests(TestCase):
         self.proposal.authors = 'Ana Bell Valdez; John P. Yular'
         self.proposal.journal_name = 'Current Research in Language, Literature and Education'
         self.proposal.publication_year = 2026
-        self.proposal.school = 'JHCSC'
+        self.proposal.school = 'SCS'
         self.proposal.volume_issue = 'Vol. 7, No. 1'
         self.proposal.save()
         self.client.login(username='workflow-staff-view', password='password')
@@ -1077,14 +1077,14 @@ class ProposalTwoStageWorkflowViewTests(TestCase):
 
         self.assertEqual(
             parser.headers,
-            ['No.', 'Title', 'Author', 'Name of Journal', 'Year of Publication', 'School', 'Volume No./Issue', 'View'],
+            ['No.', 'Title', 'Researchers/Proponents', 'Name of Journal', 'Year of Publication', 'School', 'Volume No./Issue', 'View'],
         )
         self.assertEqual(len(parser.rows[0]), len(parser.headers))
         self.assertIn('Two Stage Review Proposal', parser.rows[0][1])
         self.assertIn('Ana Bell Valdez; John P. Yular', parser.rows[0][2])
         self.assertIn('Current Research in Language, Literature and Education', parser.rows[0][3])
         self.assertIn('2026', parser.rows[0][4])
-        self.assertIn('JHCSC', parser.rows[0][5])
+        self.assertIn('SCS', parser.rows[0][5])
         self.assertIn('Vol. 7, No. 1', parser.rows[0][6])
 
     def test_tracking_dashboard_shows_document_status_and_latest_event(self):

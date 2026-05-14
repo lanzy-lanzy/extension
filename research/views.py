@@ -7,7 +7,7 @@ from django.db.models import Q
 
 from .models import ResearchRecord, ResearchStatus
 from .forms import ResearchRecordForm
-from proposals.models import Proposal, ProposalStatus, ProposalType
+from proposals.models import Proposal, ProposalStatus, ProposalType, SCHOOL_CHOICES
 from users.models import UserRole
 
 
@@ -31,6 +31,10 @@ def research_list(request: HttpRequest) -> HttpResponse:
     if year_filter:
         records = records.filter(publication_year=year_filter)
 
+    school_filter = request.GET.get('school')
+    if school_filter and (user.is_research_extension_staff or user.is_admin):
+        records = records.filter(proposal__school=school_filter)
+
     # Get distinct years for the filter dropdown
     available_years = ResearchRecord.objects.filter(publication_year__isnull=False).values_list('publication_year', flat=True).distinct().order_by('-publication_year')
 
@@ -43,6 +47,9 @@ def research_list(request: HttpRequest) -> HttpResponse:
         'status_choices': ResearchStatus.choices,
         'available_years': available_years,
         'current_year_filter': year_filter,
+        'school_choices': SCHOOL_CHOICES,
+        'current_school_filter': school_filter,
+        'show_school_filter': user.is_research_extension_staff or user.is_admin,
     })
 
 

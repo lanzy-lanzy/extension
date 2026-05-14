@@ -215,7 +215,7 @@
 
                             <div x-show="projectStatus === 'COMPLETED'" x-cloak>
                                 <label for="id_researchers" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                    Researcher/s <span class="text-red-500">*</span>
+                                    <span x-text="proposalType === 'EXTENSION' ? 'Proponent/s' : 'Researcher/s'">Researcher/s</span> <span class="text-red-500">*</span>
                                 </label>
                                 {{ form.researchers }}
                                 {% if form.researchers.errors %}
@@ -306,7 +306,7 @@
 
                             <div x-show="projectStatus === 'PUBLISHED'" x-cloak>
                                 <label for="id_authors" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                    Author/s <span class="text-red-500">*</span>
+                                    <span x-text="proposalType === 'EXTENSION' ? 'Proponent/s' : 'Researcher/s'">Researcher/s</span> <span class="text-red-500">*</span>
                                 </label>
                                 {{ form.authors }}
                                 {% if form.authors.errors %}
@@ -343,9 +343,9 @@
                                 {% endif %}
                             </div>
 
-                            <div x-show="projectStatus === 'PUBLISHED'" x-cloak>
+                            <div>
                                 <label for="id_school" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                    School <span class="text-red-500">*</span>
+                                    School <span x-show="projectStatus === 'PUBLISHED'" class="text-red-500">*</span>
                                 </label>
                                 {{ form.school }}
                                 {% if form.school.errors %}
@@ -382,6 +382,35 @@
                                 <p class="text-xs text-slate-400 mt-1">Optional staff assignment</p>
                             </div>
                             {% endif %}
+                        </div>
+
+                        <div class="mt-6 rounded-2xl border border-emerald-100 bg-emerald-50/50 p-5">
+                            <div class="mb-4">
+                                <h3 class="text-sm font-extrabold text-slate-800">Budget Information</h3>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                                <div>
+                                    <label for="id_funded" class="block text-sm font-semibold text-slate-700 mb-1.5">Funded</label>
+                                    {{ form.funded }}
+                                    {% if form.funded.errors %}
+                                    <p class="text-red-500 text-sm mt-1.5">{{ form.funded.errors.0 }}</p>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <label for="id_funded_by" class="block text-sm font-semibold text-slate-700 mb-1.5">Funded by</label>
+                                    {{ form.funded_by }}
+                                    {% if form.funded_by.errors %}
+                                    <p class="text-red-500 text-sm mt-1.5">{{ form.funded_by.errors.0 }}</p>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <label for="id_amount_funded" class="block text-sm font-semibold text-slate-700 mb-1.5">Amount Funded</label>
+                                    {{ form.amount_funded }}
+                                    {% if form.amount_funded.errors %}
+                                    <p class="text-red-500 text-sm mt-1.5">{{ form.amount_funded.errors.0 }}</p>
+                                    {% endif %}
+                                </div>
+                            </div>
                         </div>
 
                         <!-- Faculty Author (conditional) -->

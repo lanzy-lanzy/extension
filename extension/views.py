@@ -7,8 +7,16 @@ from django.db.models import Q
 
 from .models import ExtensionRecord, ExtensionStatus, NarrativeReport, ReportQuarter
 from .forms import ExtensionRecordForm, NarrativeReportForm
-from proposals.models import Proposal, ProposalStatus, ProposalType
+from proposals.models import Proposal, ProposalStatus, ProposalType, SCHOOL_CHOICES
 from users.models import UserRole
+
+
+def can_submit_extension_report(user, record):
+    return (
+        user.is_admin
+        or record.coordinator_id == user.id
+        or record.team_members.filter(pk=user.pk).exists()
+    )
 
 
 @login_required
@@ -27,6 +35,10 @@ def extension_list(request: HttpRequest) -> HttpResponse:
     if status_filter:
         records = records.filter(status=status_filter)
 
+    school_filter = request.GET.get('school')
+    if school_filter and (user.is_research_extension_staff or user.is_admin):
+        records = records.filter(proposal__school=school_filter)
+
     paginator = Paginator(records, 10)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
@@ -34,6 +46,9 @@ def extension_list(request: HttpRequest) -> HttpResponse:
     return render(request, 'extension/extension_list.html', {
         'page_obj': page_obj,
         'status_choices': ExtensionStatus.choices,
+        'school_choices': SCHOOL_CHOICES,
+        'current_school_filter': school_filter,
+        'show_school_filter': user.is_research_extension_staff or user.is_admin,
     })
 
 
@@ -67,7 +82,10 @@ def extension_create(request: HttpRequest) -> HttpResponse:
 @login_required
 def extension_detail(request: HttpRequest, pk: int) -> HttpResponse:
     record = get_object_or_404(ExtensionRecord, pk=pk)
-    return render(request, 'extension/extension_detail.html', {'record': record})
+    return render(request, 'extension/extension_detail.html', {
+        'record': record,
+        'can_submit_report': can_submit_extension_report(request.user, record),
+    })
 
 
 @login_required
@@ -94,12 +112,12 @@ def extension_edit(request: HttpRequest, pk: int) -> HttpResponse:
 def add_narrative_report(request: HttpRequest, pk: int) -> HttpResponse:
     record = get_object_or_404(ExtensionRecord, pk=pk)
     
-    if not request.user.is_extension_staff and not request.user.is_admin:
-        messages.error(request, 'Access denied. Extension staff only.')
+    if not can_submit_extension_report(request.user, record):
+        messages.error(request, 'Only the activity coordinator, team members, or administrators can submit follow-up reports.')
         return redirect('extension_detail', pk=pk)
         
     if request.method == 'POST':
-        form = NarrativeReportForm(request.POST)
+        form = NarrativeReportForm(request.POST, request.FILES)
         if form.is_valid():
             report = form.save(commit=False)
             report.extension_record = record

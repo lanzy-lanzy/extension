@@ -88,6 +88,7 @@ class NarrativeReport(models.Model):
     narrative = models.TextField(
         help_text="Detailed narrative report of activities, achievements, and issues."
     )
+    report_file = models.FileField(upload_to='extension/reports/', blank=True, null=True)
     submitted_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,

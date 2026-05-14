@@ -15,6 +15,7 @@ from .models import (
     ProposalTrackingEventType,
     ProposalDocumentVersion,
     ProposalRequirement,
+    SCHOOL_CHOICES,
     PROPOSAL_REQUIREMENT_CHOICES,
     PROPOSAL_REQUIREMENT_LABELS,
     PROPOSAL_REQUIREMENT_MAPPED_FIELDS,
@@ -52,7 +53,7 @@ HISTORICAL_PROGRESS_STATUSES = {
 
 
 def visible_proposals_for_user(user):
-    proposals = Proposal.objects.select_related('faculty_author', 'research_staff', 'submitted_by')
+    proposals = Proposal.objects.select_related('faculty_author', 'research_staff', 'submitted_by').order_by('date_submitted', 'id')
 
     if user.is_faculty:
         return proposals.filter(faculty_author=user)
@@ -190,6 +191,10 @@ def proposal_list(request: HttpRequest) -> HttpResponse:
     if type_filter:
         proposals = proposals.filter(proposal_type=type_filter)
 
+    school_filter = request.GET.get('school')
+    if school_filter and (request.user.is_research_extension_staff or request.user.is_admin):
+        proposals = proposals.filter(school=school_filter)
+
     search = request.GET.get('search')
     if search:
         proposals = proposals.filter(
@@ -228,6 +233,9 @@ def proposal_list(request: HttpRequest) -> HttpResponse:
         'progress_status_choices': progress_status_choices,
         'progress_status_filter': progress_status_filter,
         'progress_summary': progress_summary,
+        'school_choices': SCHOOL_CHOICES,
+        'school_filter': school_filter,
+        'show_school_filter': request.user.is_research_extension_staff or request.user.is_admin,
     }
     return render(request, 'proposals/proposal_list.html', context)
 
@@ -388,7 +396,7 @@ def proposal_edit(request: HttpRequest, pk: int) -> HttpResponse:
         messages.error(request, 'You can only edit your own proposals.')
         return redirect('proposal_list')
 
-    if proposal.status != ProposalStatus.PENDING:
+    if proposal.status != ProposalStatus.PENDING_RECOMMENDATION:
         messages.error(request, 'You can only edit pending proposals.')
         return redirect('proposal_list')
 

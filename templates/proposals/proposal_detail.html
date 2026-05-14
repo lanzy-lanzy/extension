@@ -20,8 +20,9 @@
         
         <div class="grid grid-cols-2 gap-4 mb-6 text-sm text-gray-600">
             <div>
-                <p><span class="font-medium">Author:</span> {{ proposal.faculty_author.get_full_name|default:proposal.faculty_author.username }}</p>
+                <p><span class="font-medium">{% if proposal.proposal_type == 'EXTENSION' %}Proponent{% else %}Researcher{% endif %}:</span> {{ proposal.faculty_author.get_full_name|default:proposal.faculty_author.username }}</p>
                 <p><span class="font-medium">Type:</span> {{ proposal.get_proposal_type_display }}</p>
+                <p><span class="font-medium">School:</span> {{ proposal.school|default:"Not set" }}</p>
                 {% if proposal.project_progress_status %}
                 <p><span class="font-medium">Project Progress:</span> {{ proposal.get_project_progress_status_display }}</p>
                 {% endif %}
@@ -36,6 +37,19 @@
                 <p><span class="font-medium">Research Staff:</span> {{ proposal.research_staff.get_full_name }}</p>
                 {% endif %}
             </div>
+        </div>
+
+        <div class="mb-6 rounded-lg border border-emerald-100 bg-emerald-50/60 p-4 text-sm text-gray-700">
+            <h2 class="text-base font-semibold mb-2 text-emerald-900">Budget Information</h2>
+            {% if proposal.has_budget_info %}
+            <div class="grid sm:grid-cols-3 gap-3">
+                <p><span class="font-medium">Funded:</span> {% if proposal.funded is True %}Yes{% elif proposal.funded is False %}No{% else %}Not set{% endif %}</p>
+                <p><span class="font-medium">Funded by:</span> {{ proposal.funded_by|default:"Not set" }}</p>
+                <p><span class="font-medium">Amount Funded:</span> {{ proposal.formatted_amount_funded|default:"Not set" }}</p>
+            </div>
+            {% else %}
+            <p class="text-gray-500">No budget information recorded.</p>
+            {% endif %}
         </div>
         
         {% if show_submission_narrative %}

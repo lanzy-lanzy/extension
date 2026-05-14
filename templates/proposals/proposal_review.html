@@ -18,12 +18,26 @@
 
             <div class="grid sm:grid-cols-2 gap-4 text-sm text-slate-600 mb-6">
                 <div class="rounded-lg bg-slate-50 border border-slate-100 p-4">
-                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Submitted By</p>
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">{% if proposal.proposal_type == 'EXTENSION' %}Proponent{% else %}Researcher{% endif %}</p>
                     <p class="font-semibold text-slate-800">{{ proposal.faculty_author.get_full_name|default:proposal.faculty_author.username }}</p>
                 </div>
                 <div class="rounded-lg bg-slate-50 border border-slate-100 p-4">
                     <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Submitted</p>
                     <p class="font-semibold text-slate-800">{{ proposal.date_submitted|date:"M d, Y" }}</p>
+                </div>
+                <div class="rounded-lg bg-slate-50 border border-slate-100 p-4">
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">School</p>
+                    <p class="font-semibold text-slate-800">{{ proposal.school|default:"Not set" }}</p>
+                </div>
+                <div class="rounded-lg bg-emerald-50 border border-emerald-100 p-4">
+                    <p class="text-xs font-bold uppercase tracking-wider text-emerald-700/70 mb-1">Budget</p>
+                    <p class="font-semibold text-slate-800">
+                        {% if proposal.has_budget_info %}
+                            {% if proposal.formatted_amount_funded %}{{ proposal.formatted_amount_funded }}{% elif proposal.funded is True %}Funded{% elif proposal.funded is False %}Not funded{% else %}Recorded{% endif %}
+                        {% else %}
+                            Not recorded
+                        {% endif %}
+                    </p>
                 </div>
             </div>
 

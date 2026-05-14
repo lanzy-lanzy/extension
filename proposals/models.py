@@ -22,6 +22,14 @@ class ProposalType(models.TextChoices):
     EXTENSION = 'EXTENSION', 'Extension'
 
 
+SCHOOL_CHOICES = [
+    ('SCS', 'SCS'),
+    ('SAFES', 'SAFES'),
+    ('STE', 'STE'),
+    ('SOCJE', 'SOCJE'),
+]
+
+
 class ProposalTrackingEventType(models.TextChoices):
     SUBMITTED = 'SUBMITTED', 'Submitted'
     DOCUMENTS_UPLOADED = 'DOCUMENTS_UPLOADED', 'Documents Uploaded'
@@ -82,6 +90,9 @@ class Proposal(models.Model):
     date_updated = models.DateTimeField(auto_now=True)
     proposal_document = models.FileField(upload_to='proposals/documents/', blank=True, null=True)
     budget_pdf = models.FileField(upload_to='proposals/budgets/', blank=True, null=True)
+    funded = models.BooleanField(blank=True, null=True)
+    funded_by = models.CharField(max_length=255, blank=True)
+    amount_funded = models.DecimalField(max_digits=12, decimal_places=2, blank=True, null=True)
     supporting_image = models.ImageField(upload_to='proposals/images/', blank=True, null=True)
     status = models.CharField(
         max_length=30,
@@ -121,7 +132,7 @@ class Proposal(models.Model):
     authors = models.TextField(blank=True)
     journal_name = models.CharField(max_length=255, blank=True)
     publication_year = models.PositiveIntegerField(blank=True, null=True)
-    school = models.CharField(max_length=255, blank=True)
+    school = models.CharField(max_length=20, choices=SCHOOL_CHOICES, blank=True)
     volume_issue = models.CharField(max_length=255, blank=True)
     progress_report = models.FileField(upload_to='proposals/progress_reports/', blank=True, null=True)
     abstract_document = models.FileField(upload_to='proposals/abstracts/', blank=True, null=True)
@@ -132,12 +143,31 @@ class Proposal(models.Model):
     certificate_of_publication = models.FileField(upload_to='proposals/certificates/', blank=True, null=True)
 
     class Meta:
-        ordering = ['-date_submitted']
+        ordering = ['date_submitted', 'id']
         verbose_name = 'Proposal'
         verbose_name_plural = 'Proposals'
 
     def __str__(self):
         return self.title
+
+    @property
+    def participant_label(self):
+        return 'Researchers' if self.proposal_type == ProposalType.RESEARCH else 'Proponents'
+
+    @property
+    def has_budget_info(self):
+        return (
+            self.funded is not None
+            or bool((self.funded_by or '').strip())
+            or self.amount_funded is not None
+            or bool(self.budget_pdf)
+        )
+
+    @property
+    def formatted_amount_funded(self):
+        if self.amount_funded is None:
+            return ''
+        return f"PHP {self.amount_funded:,.2f}"
 
 
 class ProposalDocumentVersion(models.Model):

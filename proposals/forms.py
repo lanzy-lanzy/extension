@@ -1,5 +1,5 @@
 from django import forms
-from .models import Proposal, ProposalStatus, ProjectProgressStatus, PROPOSAL_REQUIREMENT_CHOICES
+from .models import Proposal, ProposalStatus, ProjectProgressStatus, PROPOSAL_REQUIREMENT_CHOICES, SCHOOL_CHOICES
 from users.models import CustomUser, UserRole
 
 
@@ -37,6 +37,13 @@ DOCUMENT_ERROR_LABELS = {
 
 
 class ProposalForm(forms.ModelForm):
+    funded = forms.NullBooleanField(
+        required=False,
+        label='Funded',
+        widget=forms.NullBooleanSelect(attrs={
+            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition bg-white'
+        })
+    )
     project_status = forms.ChoiceField(
         choices=SUBMISSION_STATUS_CHOICES,
         required=True,
@@ -133,9 +140,8 @@ class ProposalForm(forms.ModelForm):
     school = forms.CharField(
         required=False,
         label='School',
-        widget=forms.TextInput(attrs={
+        widget=forms.Select(choices=[('', 'Select school...'), *SCHOOL_CHOICES], attrs={
             'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition',
-            'placeholder': 'School or campus'
         })
     )
     volume_issue = forms.CharField(
@@ -150,6 +156,18 @@ class ProposalForm(forms.ModelForm):
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.user = user
+        proposal_type = (
+            self.data.get('proposal_type')
+            if self.is_bound
+            else (self.instance.proposal_type if self.instance and self.instance.pk else None)
+        )
+        participant_label = 'Proponent/s' if proposal_type == 'EXTENSION' else 'Researcher/s'
+        if 'authors' in self.fields:
+            self.fields['authors'].label = participant_label
+            self.fields['authors'].widget.attrs['placeholder'] = f'Enter {participant_label.lower()}'
+        if 'researchers' in self.fields:
+            self.fields['researchers'].label = participant_label
+            self.fields['researchers'].widget.attrs['placeholder'] = f'Enter {participant_label.lower()}'
         if self.instance and self.instance.pk and not self.is_bound:
             self.fields['project_status'].initial = self.instance.project_progress_status
             self.fields['date_started'].initial = self.instance.date_started
@@ -159,6 +177,9 @@ class ProposalForm(forms.ModelForm):
             'research_staff',
             'proposal_document',
             'budget_pdf',
+            'funded',
+            'funded_by',
+            'amount_funded',
             'progress_report',
             'abstract_document',
             'certificate_of_appearance',
@@ -193,7 +214,8 @@ class ProposalForm(forms.ModelForm):
     class Meta:
         model = Proposal
         fields = ['title', 'abstract', 'full_description', 'proposal_type',
-                  'research_staff', 'proposal_document', 'budget_pdf', 'supporting_image', 'faculty_author',
+                  'research_staff', 'proposal_document', 'budget_pdf', 'funded', 'funded_by', 'amount_funded',
+                  'supporting_image', 'faculty_author',
                   'progress_report', 'abstract_document', 'certificate_of_appearance', 'certificate_of_participation', 'conference_proceedings',
                   'full_paper', 'certificate_of_publication', 'date_started', 'date_completed',
                   'researchers', 'presenter', 'presentation_event', 'date_presented', 'presentation_venue',
@@ -229,6 +251,16 @@ class ProposalForm(forms.ModelForm):
             'budget_pdf': forms.FileInput(attrs={
                 'class': 'block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-green-50 file:text-green-700 hover:file:bg-green-100'
             }),
+            'funded_by': forms.TextInput(attrs={
+                'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition',
+                'placeholder': 'Funding organization or entity'
+            }),
+            'amount_funded': forms.NumberInput(attrs={
+                'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition',
+                'placeholder': '0.00',
+                'min': '0',
+                'step': '0.01'
+            }),
             'supporting_image': forms.FileInput(attrs={
                 'class': 'block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100'
             }),
@@ -263,15 +295,20 @@ class ProposalForm(forms.ModelForm):
         if title and len(title) < 10:
             self.add_error('title', 'Title must be at least 10 characters.')
 
+        amount_funded = cleaned_data.get('amount_funded')
+        if amount_funded is not None and amount_funded < 0:
+            self.add_error('amount_funded', 'Amount funded cannot be negative.')
+
         if project_status == ProjectProgressStatus.ONGOING and not (cleaned_data.get('full_description') or '').strip():
             self.add_error('full_description', 'Full description is required for Ongoing status.')
 
         if project_status != ProjectProgressStatus.ONGOING:
             cleaned_data['full_description'] = cleaned_data.get('full_description') or ''
 
+        participant_label = 'Proponent/s' if cleaned_data.get('proposal_type') == 'EXTENSION' else 'Researcher/s'
         required_report_fields = {
             ProjectProgressStatus.COMPLETED: [
-                ('researchers', 'Researcher/s is required for Completed status.'),
+                ('researchers', f'{participant_label} is required for Completed status.'),
                 ('date_started', 'Date started is required for Completed status.'),
                 ('date_completed', 'Date completed is required for Completed status.'),
             ],
@@ -282,7 +319,7 @@ class ProposalForm(forms.ModelForm):
                 ('presentation_venue', 'Venue is required for Presented status.'),
             ],
             ProjectProgressStatus.PUBLISHED: [
-                ('authors', 'Author/s is required for Published status.'),
+                ('authors', f'{participant_label} is required for Published status.'),
                 ('journal_name', 'Name of Journal is required for Published status.'),
                 ('publication_year', 'Year of Publication is required for Published status.'),
                 ('school', 'School is required for Published status.'),

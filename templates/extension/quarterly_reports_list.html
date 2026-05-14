@@ -21,6 +21,13 @@
                 </div>
             </div>
 
+            <div class="mb-6 rounded-xl border border-indigo-100 bg-indigo-50/70 p-4">
+                <p class="text-sm font-semibold text-indigo-900">Report source</p>
+                <p class="mt-1 text-xs leading-5 text-indigo-800">
+                    These reports are created from each Extension Activity page using Submit Follow-up Report. Activity coordinators, team members, and admins can upload the quarter that is still missing, so later quarters can still be added even if only the 1st quarter was submitted first.
+                </p>
+            </div>
+
             <!-- Filters Section -->
             <div class="mb-6 flex flex-wrap gap-4 items-center bg-slate-50/50 p-4 rounded-xl border border-slate-100">
                 <form method="get" class="flex flex-wrap gap-4 items-center w-full">
@@ -88,6 +95,11 @@
                             <p class="whitespace-pre-line leading-relaxed">{{ report.narrative }}</p>
                         </div>
                         <div class="mt-4 pt-4 border-t border-slate-100 flex justify-end">
+                            {% if report.report_file %}
+                            <a href="{{ report.report_file.url }}" class="mr-4 inline-flex items-center text-xs font-bold text-emerald-700 hover:text-emerald-900 transition-colors">
+                                Open Follow-up File
+                            </a>
+                            {% endif %}
                             <a href="{% url 'extension_detail' report.extension_record.pk %}" class="inline-flex items-center text-xs font-bold text-indigo-600 hover:text-indigo-800 transition-colors">
                                 View Full Project
                                 <svg class="w-3.5 h-3.5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>

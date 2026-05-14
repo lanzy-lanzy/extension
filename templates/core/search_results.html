@@ -89,7 +89,7 @@
                                 </div>
                             </div>
                             <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider 
-                                {% if proposal.status == 'PENDING' %}bg-amber-50 text-amber-700
+                                {% if proposal.status == 'PENDING_RECOMMENDATION' %}bg-amber-50 text-amber-700
                                 {% elif proposal.status == 'APPROVED' %}bg-emerald-50 text-emerald-700
                                 {% else %}bg-red-50 text-red-700{% endif %}">
                                 {{ proposal.status }}

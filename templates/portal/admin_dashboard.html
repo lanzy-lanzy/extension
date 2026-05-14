@@ -13,7 +13,7 @@
                 <p class="mt-1 max-w-2xl text-sm text-slate-300">Monitor proposals, research, extension activities, and user access from one refined institutional overview.</p>
             </div>
             <div class="flex flex-wrap gap-2">
-                <a href="{% url 'proposal_list' %}?status=PENDING" class="inline-flex items-center rounded-xl border border-white/15 bg-white/10 backdrop-blur-sm px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-blue-300/40">Review Pending</a>
+                <a href="{% url 'proposal_list' %}?status=PENDING_RECOMMENDATION" class="inline-flex items-center rounded-xl border border-white/15 bg-white/10 backdrop-blur-sm px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-blue-300/40">Review Pending</a>
                 <a href="{% url 'user_management' %}" class="inline-flex items-center rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-500/25 transition hover:from-blue-700 hover:to-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-300/40">Manage Users</a>
             </div>
         </div>
@@ -90,7 +90,7 @@
                         <p class="mt-1 text-sm text-slate-500">{{ proposal.faculty_author.get_full_name|default:proposal.faculty_author.username }}</p>
                     </div>
                     <span class="inline-flex w-fit items-center rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wide border shadow-sm
-                        {% if proposal.status == 'PENDING' %}bg-amber-50 text-amber-700 border-amber-200
+                        {% if proposal.status == 'PENDING_RECOMMENDATION' %}bg-amber-50 text-amber-700 border-amber-200
                         {% elif proposal.status == 'APPROVED' %}bg-emerald-50 text-emerald-700 border-emerald-200
                         {% elif proposal.status == 'REJECTED' %}bg-red-50 text-red-700 border-red-200
                         {% else %}bg-slate-50 text-slate-700 border-slate-200{% endif %}">
@@ -117,7 +117,7 @@
             <div class="grid gap-2 p-4">
                 <a href="{% url 'proposal_create' %}" class="rounded-xl border border-slate-200/60 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:bg-gradient-to-r hover:from-blue-50 hover:to-blue-100/50 hover:text-blue-700">New Proposal</a>
                 <a href="{% url 'user_management' %}" class="rounded-xl border border-slate-200/60 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:bg-gradient-to-r hover:from-blue-50 hover:to-blue-100/50 hover:text-blue-700">Add or Manage Users</a>
-                <a href="{% url 'proposal_list' %}?status=PENDING" class="rounded-xl border border-slate-200/60 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:bg-gradient-to-r hover:from-blue-50 hover:to-blue-100/50 hover:text-blue-700">Review Pending Proposals</a>
+                <a href="{% url 'proposal_list' %}?status=PENDING_RECOMMENDATION" class="rounded-xl border border-slate-200/60 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:bg-gradient-to-r hover:from-blue-50 hover:to-blue-100/50 hover:text-blue-700">Review Pending Proposals</a>
                 <a href="{% url 'research_create' %}" class="rounded-xl border border-slate-200/60 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:bg-gradient-to-r hover:from-blue-50 hover:to-blue-100/50 hover:text-blue-700">Add Research Record</a>
             </div>
         </div>

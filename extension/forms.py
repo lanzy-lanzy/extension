@@ -28,9 +28,10 @@ class ExtensionRecordForm(forms.ModelForm):
 class NarrativeReportForm(forms.ModelForm):
     class Meta:
         model = NarrativeReport
-        fields = ['quarter', 'report_year', 'narrative']
+        fields = ['quarter', 'report_year', 'narrative', 'report_file']
         widgets = {
             'quarter': forms.Select(attrs={'class': 'form-select'}),
             'report_year': forms.NumberInput(attrs={'class': 'form-control', 'min': '2000', 'max': '2100'}),
             'narrative': forms.Textarea(attrs={'class': 'form-control', 'rows': 10, 'placeholder': 'Provide a detailed narrative report for this quarter here...'}),
+            'report_file': forms.FileInput(attrs={'class': 'form-control'}),
         }

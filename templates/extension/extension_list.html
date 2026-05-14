@@ -30,6 +30,41 @@
                 </div>
             </div>
 
+            <div class="mb-6 flex flex-wrap gap-4 items-center bg-slate-50/50 p-4 rounded-xl border border-slate-100">
+                <form method="get" class="flex flex-wrap gap-4 items-center w-full">
+                    <div class="flex items-center gap-2">
+                        <label for="status" class="text-sm font-bold text-slate-600">Status:</label>
+                        <select name="status" id="status" class="text-sm border-slate-200 rounded-lg focus:ring-orange-500 focus:border-orange-500">
+                            <option value="">All</option>
+                            {% for code, name in status_choices %}
+                                <option value="{{ code }}" {% if request.GET.status == code %}selected{% endif %}>{{ name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    {% if show_school_filter %}
+                    <div class="flex items-center gap-2">
+                        <label for="school" class="text-sm font-bold text-slate-600">School:</label>
+                        <select name="school" id="school" class="text-sm border-slate-200 rounded-lg focus:ring-orange-500 focus:border-orange-500">
+                            <option value="">All Schools</option>
+                            {% for code, name in school_choices %}
+                                <option value="{{ code }}" {% if current_school_filter == code %}selected{% endif %}>{{ name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+
+                    <button type="submit" class="px-4 py-2 bg-slate-800 text-white text-sm font-bold rounded-lg hover:bg-slate-700 transition-colors">
+                        Filter
+                    </button>
+                    {% if request.GET.status or current_school_filter %}
+                        <a href="{% url 'extension_list' %}" class="px-4 py-2 bg-white border border-slate-200 text-slate-600 text-sm font-bold rounded-lg hover:bg-slate-50 transition-colors">
+                            Clear
+                        </a>
+                    {% endif %}
+                </form>
+            </div>
+
             <!-- Table Section -->
             <div class="bg-white border text-sm border-slate-200/60 rounded-xl overflow-hidden shadow-sm">
                 <div class="overflow-x-auto">
@@ -108,10 +143,10 @@
                 </span>
                 <div class="flex items-center gap-2">
                     {% if page_obj.has_previous %}
-                        <a href="?page=1" class="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-orange-500 transition-colors" title="First Page">
+                        <a href="?page=1{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if current_school_filter %}&school={{ current_school_filter }}{% endif %}" class="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-orange-500 transition-colors" title="First Page">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"></path></svg>
                         </a>
-                        <a href="?page={{ page_obj.previous_page_number }}" class="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-orange-500 transition-colors" title="Previous Page">
+                        <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if current_school_filter %}&school={{ current_school_filter }}{% endif %}" class="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-orange-500 transition-colors" title="Previous Page">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
                         </a>
                     {% endif %}
@@ -121,10 +156,10 @@
                     </span>
                     
                     {% if page_obj.has_next %}
-                        <a href="?page={{ page_obj.next_page_number }}" class="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-orange-500 transition-colors" title="Next Page">
+                        <a href="?page={{ page_obj.next_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if current_school_filter %}&school={{ current_school_filter }}{% endif %}" class="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-orange-500 transition-colors" title="Next Page">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
                         </a>
-                        <a href="?page={{ page_obj.paginator.num_pages }}" class="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-orange-500 transition-colors" title="Last Page">
+                        <a href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}{% if current_school_filter %}&school={{ current_school_filter }}{% endif %}" class="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 hover:text-orange-500 transition-colors" title="Last Page">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"></path></svg>
                         </a>
                     {% endif %}

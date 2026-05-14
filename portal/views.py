@@ -146,7 +146,7 @@ def research_dashboard(request: HttpRequest) -> HttpResponse:
     
     pending_proposals = Proposal.objects.filter(
         proposal_type=ProposalType.RESEARCH,
-        status=ProposalStatus.PENDING
+        status=ProposalStatus.PENDING_RECOMMENDATION
     ).count()
     
     context = {

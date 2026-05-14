@@ -1,0 +1,21 @@
+{% if proposal.has_budget_info %}
+<div class="mt-2 text-xs text-slate-600">
+    <span class="font-bold text-emerald-700">Budget:</span>
+    {% if proposal.formatted_amount_funded %}
+        <span class="font-semibold">{{ proposal.formatted_amount_funded }}</span>
+    {% elif proposal.funded is False %}
+        <span class="font-semibold">Not funded</span>
+    {% elif proposal.funded is True %}
+        <span class="font-semibold">Funded</span>
+    {% elif proposal.budget_pdf %}
+        <span class="font-semibold">Budget file attached</span>
+    {% else %}
+        <span class="font-semibold">Recorded</span>
+    {% endif %}
+    {% if proposal.funded_by %}
+        <span class="text-slate-400">by</span> <span class="font-semibold">{{ proposal.funded_by }}</span>
+    {% endif %}
+</div>
+{% else %}
+<div class="mt-2 text-xs font-semibold text-slate-400">Budget: Not recorded</div>
+{% endif %}

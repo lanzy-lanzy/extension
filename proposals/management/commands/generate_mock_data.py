@@ -5,7 +5,7 @@ from django.core.management.base import BaseCommand
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils import timezone
 from users.models import CustomUser, UserRole
-from proposals.models import Proposal, ProposalType, ProposalStatus
+from proposals.models import Proposal, ProposalType, ProposalStatus, SCHOOL_CHOICES
 from research.models import ResearchRecord, ResearchStatus
 from extension.models import ExtensionRecord, ExtensionStatus
 
@@ -28,8 +28,8 @@ class Command(BaseCommand):
         
         # 1. Fetch Users
         faculty_users = list(CustomUser.objects.filter(role=UserRole.FACULTY))
-        research_staff = list(CustomUser.objects.filter(role=UserRole.RESEARCH_STAFF))
-        extension_staff = list(CustomUser.objects.filter(role=UserRole.EXTENSION_STAFF))
+        research_staff = list(CustomUser.objects.filter(role=UserRole.RESEARCH_EXTENSION_STAFF))
+        extension_staff = list(CustomUser.objects.filter(role=UserRole.RESEARCH_EXTENSION_STAFF))
         admin_user = CustomUser.objects.filter(role=UserRole.ADMIN).first()
 
         if not faculty_users:
@@ -44,10 +44,10 @@ class Command(BaseCommand):
             ("Digital Literacy Workshops for Senior Citizens", ProposalType.EXTENSION, ProposalStatus.APPROVED),
             ("Water Quality Monitoring using Low-Cost IoT Sensors", ProposalType.RESEARCH, ProposalStatus.APPROVED),
             ("Disaster Preparedness Training for Coastal Barangays", ProposalType.EXTENSION, ProposalStatus.APPROVED),
-            ("Smart Traffic Management Algorithms for Urban Areas", ProposalType.RESEARCH, ProposalStatus.PENDING),
+            ("Smart Traffic Management Algorithms for Urban Areas", ProposalType.RESEARCH, ProposalStatus.PENDING_RECOMMENDATION),
             ("Mental Health First Aid and Awareness Kampanya", ProposalType.EXTENSION, ProposalStatus.APPROVED),
             ("Development of Biodegradable Packaging Materials", ProposalType.RESEARCH, ProposalStatus.REJECTED),
-            ("Micro-Business Financing Seminars and Clinics", ProposalType.EXTENSION, ProposalStatus.PENDING),
+            ("Micro-Business Financing Seminars and Clinics", ProposalType.EXTENSION, ProposalStatus.PENDING_RECOMMENDATION),
             ("Cybersecurity Protocols for Local E-Governance", ProposalType.RESEARCH, ProposalStatus.APPROVED),
             ("Agri-Tech Adoption Rates Among Smallholder Farmers", ProposalType.RESEARCH, ProposalStatus.APPROVED),
             ("Youth Code Camp: Introduction to Programming", ProposalType.EXTENSION, ProposalStatus.APPROVED),
@@ -69,9 +69,13 @@ class Command(BaseCommand):
                 abstract=abstract_lorem,
                 full_description=desc_lorem + f"\n\nMilestone Phase {idx+1}: Complete data assimilation.",
                 status=p_status,
+                school=random.choice(SCHOOL_CHOICES)[0],
+                funded=random.choice([True, False, None]),
+                funded_by=random.choice(["DOST", "CHED", "University Grant", "Private Sponsor", ""]),
+                amount_funded=random.choice([50000.00, 125000.00, 250000.00, None]),
                 date_submitted=timezone.now() - timedelta(days=random.randint(5, 60)),
-                reviewed_by=admin_user if p_status != ProposalStatus.PENDING else None,
-                reviewed_at=timezone.now() - timedelta(days=random.randint(1, 4)) if p_status != ProposalStatus.PENDING else None,
+                reviewed_by=admin_user if p_status != ProposalStatus.PENDING_RECOMMENDATION else None,
+                reviewed_at=timezone.now() - timedelta(days=random.randint(1, 4)) if p_status != ProposalStatus.PENDING_RECOMMENDATION else None,
                 review_notes="Approved for development. Meets institutional standards." if p_status == ProposalStatus.APPROVED else ("Needs more budget clarification." if p_status == ProposalStatus.REJECTED else "")
             )
             

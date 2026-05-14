@@ -37,7 +37,7 @@
             </div>
             <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 text-sm text-slate-600 my-6">
                 <div class="rounded-lg bg-slate-50 border border-slate-100 p-4">
-                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Faculty Author</p>
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">{% if proposal.proposal_type == 'EXTENSION' %}Proponent{% else %}Researcher{% endif %}</p>
                     <p class="font-semibold text-slate-800">{{ proposal.faculty_author.get_full_name|default:proposal.faculty_author.username }}</p>
                 </div>
                 <div class="rounded-lg bg-slate-50 border border-slate-100 p-4">
@@ -51,6 +51,22 @@
                 <div class="rounded-lg bg-slate-50 border border-slate-100 p-4">
                     <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Last Updated</p>
                     <p class="font-semibold text-slate-800">{{ proposal.date_updated|date:"M d, Y" }}</p>
+                </div>
+                <div class="rounded-lg bg-slate-50 border border-slate-100 p-4">
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">School</p>
+                    <p class="font-semibold text-slate-800">{{ proposal.school|default:"Not set" }}</p>
+                </div>
+                <div class="rounded-lg bg-emerald-50 border border-emerald-100 p-4 xl:col-span-3">
+                    <p class="text-xs font-bold uppercase tracking-wider text-emerald-700/70 mb-1">Budget</p>
+                    {% if proposal.has_budget_info %}
+                    <p class="font-semibold text-slate-800">
+                        {% if proposal.funded is True %}Funded{% elif proposal.funded is False %}Not funded{% else %}Funding status not set{% endif %}
+                        {% if proposal.formatted_amount_funded %} - {{ proposal.formatted_amount_funded }}{% endif %}
+                        {% if proposal.funded_by %} by {{ proposal.funded_by }}{% endif %}
+                    </p>
+                    {% else %}
+                    <p class="font-semibold text-slate-500">No budget information recorded.</p>
+                    {% endif %}
                 </div>
             </div>
             {% if proposal.project_progress_status not in 'PRESENTED COMPLETED PUBLISHED' %}
