@@ -1,5 +1,8 @@
-from django.db import models
+import re
+
 from django.conf import settings
+from django.db import models
+
 from proposals.models import Proposal
 
 
@@ -60,3 +63,54 @@ class ResearchRecord(models.Model):
 
     def __str__(self):
         return f"Research: {self.proposal.title}"
+
+    @staticmethod
+    def _display_name(user):
+        return user.get_full_name() or user.username
+
+    @staticmethod
+    def _split_recorded_names(value):
+        return [
+            name.strip()
+            for name in re.split(r'[;\n]+', value or '')
+            if name.strip()
+        ]
+
+    @property
+    def researcher_names(self):
+        names = []
+        seen = set()
+
+        def add_name(name):
+            normalized = (name or '').strip()
+            key = normalized.lower()
+            if normalized and key not in seen:
+                names.append(normalized)
+                seen.add(key)
+
+        add_name(self._display_name(self.lead_researcher))
+        for user in self.co_researchers.all():
+            add_name(self._display_name(user))
+        for name in self._split_recorded_names(self.proposal.researchers):
+            add_name(name)
+        for name in self._split_recorded_names(self.proposal.authors):
+            add_name(name)
+        add_name(self._display_name(self.proposal.faculty_author))
+
+        return names
+
+    @property
+    def budget_items(self):
+        items = []
+        if self.funding_amount is not None:
+            items.append(f"Research funding: PHP {self.funding_amount:,.2f}")
+        if self.funding_source:
+            items.append(f"Funding source: {self.funding_source}")
+        if self.proposal.amount_funded is not None:
+            items.append(f"Proposal budget: PHP {self.proposal.amount_funded:,.2f}")
+        if self.proposal.funded_by:
+            items.append(f"Funded by: {self.proposal.funded_by}")
+        if self.proposal.funded is not None:
+            status = 'Funded' if self.proposal.funded else 'Not funded'
+            items.append(f"Funding status: {status}")
+        return items

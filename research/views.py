@@ -14,7 +14,11 @@ from users.models import UserRole
 @login_required
 def research_list(request: HttpRequest) -> HttpResponse:
     user = request.user
-    records = ResearchRecord.objects.select_related('proposal', 'lead_researcher')
+    records = ResearchRecord.objects.select_related(
+        'proposal',
+        'proposal__faculty_author',
+        'lead_researcher',
+    ).prefetch_related('co_researchers')
 
     if user.is_research_staff:
         records = records.filter(
