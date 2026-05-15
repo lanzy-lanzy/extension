@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django import forms
 from .models import Proposal, ProposalStatus, ProjectProgressStatus, PROPOSAL_REQUIREMENT_CHOICES, SCHOOL_CHOICES
 from users.models import CustomUser, UserRole
@@ -36,13 +38,26 @@ DOCUMENT_ERROR_LABELS = {
 }
 
 
+def participant_field_label(proposal_type, project_status=None):
+    if proposal_type == 'EXTENSION':
+        return 'Proponent/s'
+    if project_status == ProjectProgressStatus.ONGOING:
+        return 'Researcher/s'
+    return 'Researcher/s'
+
+
 class ProposalForm(forms.ModelForm):
-    funded = forms.NullBooleanField(
+    funded = forms.TypedChoiceField(
         required=False,
         label='Funded',
-        widget=forms.NullBooleanSelect(attrs={
-            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition bg-white'
-        })
+        choices=((True, 'Yes'), (False, 'No')),
+        coerce=lambda value: value in {True, 'True', 'true', '1', 'yes', 'on'},
+        empty_value=None,
+        widget=forms.RadioSelect(attrs={
+            'class': 'h-4 w-4 border-slate-300 text-emerald-600 focus:ring-emerald-500',
+            'x-model': 'fundedStatus',
+            '@change': 'syncBudgetFields()',
+        }),
     )
     project_status = forms.ChoiceField(
         choices=SUBMISSION_STATUS_CHOICES,
@@ -50,7 +65,7 @@ class ProposalForm(forms.ModelForm):
         label='Project Status',
         widget=forms.Select(attrs={
             'form': 'proposalForm',
-            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition bg-white'
+            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition bg-white'
         })
     )
     date_started = forms.DateField(
@@ -58,7 +73,7 @@ class ProposalForm(forms.ModelForm):
         label='Date Started',
         widget=forms.DateInput(attrs={
             'type': 'date',
-            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition'
+            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition'
         })
     )
     date_completed = forms.DateField(
@@ -66,7 +81,7 @@ class ProposalForm(forms.ModelForm):
         label='Date Completed',
         widget=forms.DateInput(attrs={
             'type': 'date',
-            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition'
+            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition'
         })
     )
     researchers = forms.CharField(
@@ -74,7 +89,7 @@ class ProposalForm(forms.ModelForm):
         label='Researcher/s',
         widget=forms.Textarea(attrs={
             'rows': 3,
-            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition resize-none',
+            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition resize-none',
             'placeholder': 'Enter researcher names'
         })
     )
@@ -82,7 +97,7 @@ class ProposalForm(forms.ModelForm):
         required=False,
         label='Presenter',
         widget=forms.TextInput(attrs={
-            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition',
+            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition',
             'placeholder': 'Presenter name'
         })
     )
@@ -90,7 +105,7 @@ class ProposalForm(forms.ModelForm):
         required=False,
         label='Activity/Event Where Presented',
         widget=forms.TextInput(attrs={
-            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition',
+            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition',
             'placeholder': 'Conference, forum, or event name'
         })
     )
@@ -99,23 +114,23 @@ class ProposalForm(forms.ModelForm):
         label='Date Presented',
         widget=forms.DateInput(attrs={
             'type': 'date',
-            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition'
+            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition'
         })
     )
     presentation_venue = forms.CharField(
         required=False,
         label='Venue',
         widget=forms.TextInput(attrs={
-            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition',
+            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition',
             'placeholder': 'Presentation venue'
         })
     )
     authors = forms.CharField(
         required=False,
-        label='Author/s',
+        label='Researcher/s',
         widget=forms.Textarea(attrs={
             'rows': 3,
-            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition resize-none',
+            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition resize-none',
             'placeholder': 'Enter author names'
         })
     )
@@ -123,7 +138,7 @@ class ProposalForm(forms.ModelForm):
         required=False,
         label='Name of Journal',
         widget=forms.TextInput(attrs={
-            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition',
+            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition',
             'placeholder': 'Journal name'
         })
     )
@@ -131,7 +146,7 @@ class ProposalForm(forms.ModelForm):
         required=False,
         label='Year of Publication',
         widget=forms.NumberInput(attrs={
-            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition',
+            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition',
             'placeholder': '2026',
             'min': '1900',
             'max': '2100'
@@ -141,14 +156,14 @@ class ProposalForm(forms.ModelForm):
         required=False,
         label='School',
         widget=forms.Select(choices=[('', 'Select school...'), *SCHOOL_CHOICES], attrs={
-            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition',
+            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition',
         })
     )
     volume_issue = forms.CharField(
         required=False,
         label='Volume No./Issue',
         widget=forms.TextInput(attrs={
-            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition',
+            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition',
             'placeholder': 'Vol. 7, No. 1'
         })
     )
@@ -159,15 +174,22 @@ class ProposalForm(forms.ModelForm):
         proposal_type = (
             self.data.get('proposal_type')
             if self.is_bound
-            else (self.instance.proposal_type if self.instance and self.instance.pk else None)
+            else (self.instance.proposal_type if self.instance else None)
         )
-        participant_label = 'Proponent/s' if proposal_type == 'EXTENSION' else 'Researcher/s'
+        project_status = (
+            self.data.get('project_status')
+            if self.is_bound
+            else (self.instance.project_progress_status if self.instance else None)
+        )
+        participant_label = participant_field_label(proposal_type, project_status)
         if 'authors' in self.fields:
             self.fields['authors'].label = participant_label
             self.fields['authors'].widget.attrs['placeholder'] = f'Enter {participant_label.lower()}'
+            self.fields['authors'].widget.attrs['x-bind:placeholder'] = 'participantPlaceholder'
         if 'researchers' in self.fields:
             self.fields['researchers'].label = participant_label
             self.fields['researchers'].widget.attrs['placeholder'] = f'Enter {participant_label.lower()}'
+            self.fields['researchers'].widget.attrs['x-bind:placeholder'] = 'participantPlaceholder'
         if self.instance and self.instance.pk and not self.is_bound:
             self.fields['project_status'].initial = self.instance.project_progress_status
             self.fields['date_started'].initial = self.instance.date_started
@@ -200,7 +222,7 @@ class ProposalForm(forms.ModelForm):
                 required=True,
                 label='Faculty Author',
                 widget=forms.Select(attrs={
-                    'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition bg-white'
+                    'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition bg-white'
                 }),
             )
         elif 'faculty_author' in self.fields:
@@ -222,68 +244,70 @@ class ProposalForm(forms.ModelForm):
                   'authors', 'journal_name', 'publication_year', 'school', 'volume_issue']
         widgets = {
             'title': forms.TextInput(attrs={
-                'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition',
+                'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition',
                 'placeholder': 'Enter your proposal title'
             }),
             'abstract': forms.Textarea(attrs={
-                'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition resize-none',
+                'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition resize-none',
                 'rows': 5,
                 'placeholder': 'Provide a brief summary of your proposal (min 50 characters)'
             }),
             'full_description': forms.Textarea(attrs={
-                'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition resize-none',
+                'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition resize-none',
                 'rows': 8,
                 'placeholder': 'Provide comprehensive details about your proposal'
             }),
             'proposal_type': forms.Select(attrs={
-                'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition bg-white'
+                'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition bg-white'
             }),
             'research_staff': forms.Select(attrs={
-                'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition bg-white'
+                'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition bg-white'
             }),
             'project_status': forms.Select(attrs={
                 'form': 'proposalForm',
-                'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition bg-white'
+                'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition bg-white'
             }),
             'proposal_document': forms.FileInput(attrs={
-                'class': 'block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100'
+                'class': 'block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100'
             }),
             'budget_pdf': forms.FileInput(attrs={
-                'class': 'block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-green-50 file:text-green-700 hover:file:bg-green-100'
+                'class': 'block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100'
             }),
             'funded_by': forms.TextInput(attrs={
-                'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition',
-                'placeholder': 'Funding organization or entity'
+                'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition',
+                'placeholder': 'Funding organization or entity',
+                'x-bind:disabled': '!showFundingDetails',
             }),
             'amount_funded': forms.NumberInput(attrs={
-                'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition',
-                'placeholder': '0.00',
+                'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition',
+                'placeholder': '$0.00',
                 'min': '0',
-                'step': '0.01'
+                'step': '0.01',
+                'x-bind:disabled': '!showFundingDetails',
             }),
             'supporting_image': forms.FileInput(attrs={
-                'class': 'block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100'
+                'class': 'block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100'
             }),
             'progress_report': forms.FileInput(attrs={
                 'class': 'block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-amber-50 file:text-amber-700 hover:file:bg-amber-100'
             }),
             'abstract_document': forms.FileInput(attrs={
-                'class': 'block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-cyan-50 file:text-cyan-700 hover:file:bg-cyan-100'
+                'class': 'block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100'
             }),
             'certificate_of_appearance': forms.FileInput(attrs={
-                'class': 'block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-cyan-50 file:text-cyan-700 hover:file:bg-cyan-100'
+                'class': 'block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100'
             }),
             'certificate_of_participation': forms.FileInput(attrs={
-                'class': 'block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100'
+                'class': 'block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100'
             }),
             'conference_proceedings': forms.FileInput(attrs={
-                'class': 'block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-pink-50 file:text-pink-700 hover:file:bg-pink-100'
+                'class': 'block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100'
             }),
             'full_paper': forms.FileInput(attrs={
                 'class': 'block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-rose-50 file:text-rose-700 hover:file:bg-rose-100'
             }),
             'certificate_of_publication': forms.FileInput(attrs={
-                'class': 'block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100'
+                'class': 'block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100'
             }),
         }
 
@@ -299,13 +323,23 @@ class ProposalForm(forms.ModelForm):
         if amount_funded is not None and amount_funded < 0:
             self.add_error('amount_funded', 'Amount funded cannot be negative.')
 
+        funded = cleaned_data.get('funded')
+        if funded is True and amount_funded is None:
+            cleaned_data['amount_funded'] = Decimal('0.00')
+        elif funded is False:
+            cleaned_data['funded_by'] = ''
+            cleaned_data['amount_funded'] = None
+        elif funded is None:
+            cleaned_data['funded_by'] = ''
+            cleaned_data['amount_funded'] = None
+
         if project_status == ProjectProgressStatus.ONGOING and not (cleaned_data.get('full_description') or '').strip():
             self.add_error('full_description', 'Full description is required for Ongoing status.')
 
         if project_status != ProjectProgressStatus.ONGOING:
             cleaned_data['full_description'] = cleaned_data.get('full_description') or ''
 
-        participant_label = 'Proponent/s' if cleaned_data.get('proposal_type') == 'EXTENSION' else 'Researcher/s'
+        participant_label = participant_field_label(cleaned_data.get('proposal_type'), project_status)
         required_report_fields = {
             ProjectProgressStatus.COMPLETED: [
                 ('researchers', f'{participant_label} is required for Completed status.'),
@@ -365,20 +399,20 @@ class ProposalReviewForm(forms.ModelForm):
             (ProposalStatus.REJECTED, 'Reject and request resubmission'),
         ],
         widget=forms.RadioSelect(attrs={
-            'class': 'h-4 w-4 border-gray-300 text-blue-600 focus:ring-blue-500'
+            'class': 'h-4 w-4 border-gray-300 text-emerald-600 focus:ring-emerald-500'
         })
     )
     missing_requirements = forms.MultipleChoiceField(
         choices=PROPOSAL_REQUIREMENT_CHOICES,
         required=False,
         widget=forms.CheckboxSelectMultiple(attrs={
-            'class': 'h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500'
+            'class': 'h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500'
         })
     )
     custom_requirements = forms.CharField(
         required=False,
         widget=forms.Textarea(attrs={
-            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition resize-none',
+            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition resize-none',
             'rows': 3,
             'placeholder': 'Add one custom requirement per line'
         })
@@ -389,7 +423,7 @@ class ProposalReviewForm(forms.ModelForm):
         fields = ['status', 'review_notes']
         widgets = {
             'review_notes': forms.Textarea(attrs={
-                'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition resize-none',
+                'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition resize-none',
                 'rows': 4,
                 'placeholder': 'Provide feedback for the author'
             }),
@@ -428,20 +462,20 @@ class ProposalRecommendationForm(forms.ModelForm):
             (ProposalStatus.RECOMMENDED_REVISION, 'Request revision or resubmission'),
         ],
         widget=forms.RadioSelect(attrs={
-            'class': 'h-4 w-4 border-gray-300 text-blue-600 focus:ring-blue-500'
+            'class': 'h-4 w-4 border-gray-300 text-emerald-600 focus:ring-emerald-500'
         })
     )
     missing_requirements = forms.MultipleChoiceField(
         choices=PROPOSAL_REQUIREMENT_CHOICES,
         required=False,
         widget=forms.CheckboxSelectMultiple(attrs={
-            'class': 'h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500'
+            'class': 'h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500'
         })
     )
     custom_requirements = forms.CharField(
         required=False,
         widget=forms.Textarea(attrs={
-            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition resize-none',
+            'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition resize-none',
             'rows': 3,
             'placeholder': 'Add one custom requirement per line'
         })
@@ -452,7 +486,7 @@ class ProposalRecommendationForm(forms.ModelForm):
         fields = ['status', 'recommendation_notes']
         widgets = {
             'recommendation_notes': forms.Textarea(attrs={
-                'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition resize-none',
+                'class': 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition resize-none',
                 'rows': 4,
                 'placeholder': 'Explain your recommendation for the admin or the revisions needed from faculty'
             }),
@@ -487,6 +521,6 @@ class ProposalResubmissionForm(forms.Form):
                 label=requirement.label,
                 required=True,
                 widget=forms.FileInput(attrs={
-                    'class': 'block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100'
+                    'class': 'block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100'
                 })
             )

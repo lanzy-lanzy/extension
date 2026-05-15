@@ -152,7 +152,27 @@ class Proposal(models.Model):
 
     @property
     def participant_label(self):
-        return 'Researchers' if self.proposal_type == ProposalType.RESEARCH else 'Proponents'
+        if self.proposal_type == ProposalType.EXTENSION:
+            return 'Proponents'
+        if self.project_progress_status == ProjectProgressStatus.ONGOING:
+            return 'Researchers'
+        return 'Researchers'
+
+    @property
+    def participant_names(self):
+        if self.proposal_type == ProposalType.EXTENSION:
+            recorded_names = self.researchers or self.authors
+        elif self.project_progress_status in {ProjectProgressStatus.ONGOING, ProjectProgressStatus.COMPLETED}:
+            recorded_names = self.researchers
+        elif self.project_progress_status == ProjectProgressStatus.PUBLISHED:
+            recorded_names = self.authors
+        else:
+            recorded_names = ''
+
+        recorded_names = (recorded_names or '').strip()
+        if recorded_names:
+            return recorded_names
+        return self.faculty_author.get_full_name() or self.faculty_author.username
 
     @property
     def has_budget_info(self):

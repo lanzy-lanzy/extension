@@ -33,7 +33,7 @@
                         name="username" 
                         id="{{ form.username.id_for_label }}" 
                         value="{{ form.username.value|default:'' }}"
-                        class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-colors duration-200 {% if form.username.errors %}border-rose-500{% endif %}"
+                        class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-colors duration-200 {% if form.username.errors %}border-rose-500{% endif %}"
                         {% if user_obj %}readonly{% endif %}
                         required
                     >
@@ -52,7 +52,7 @@
                         name="email" 
                         id="{{ form.email.id_for_label }}" 
                         value="{{ form.email.value|default:'' }}"
-                        class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-colors duration-200 {% if form.email.errors %}border-rose-500{% endif %}"
+                        class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-colors duration-200 {% if form.email.errors %}border-rose-500{% endif %}"
                         required
                     >
                     {% if form.email.errors %}
@@ -70,7 +70,7 @@
                         name="first_name" 
                         id="{{ form.first_name.id_for_label }}" 
                         value="{{ form.first_name.value|default:'' }}"
-                        class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-colors duration-200"
+                        class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-colors duration-200"
                     >
                 </div>
 
@@ -84,7 +84,7 @@
                         name="last_name" 
                         id="{{ form.last_name.id_for_label }}" 
                         value="{{ form.last_name.value|default:'' }}"
-                        class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-colors duration-200"
+                        class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-colors duration-200"
                     >
                 </div>
 
@@ -96,7 +96,7 @@
                     <select 
                         name="role" 
                         id="{{ form.role.id_for_label }}"
-                        class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-colors duration-200 {% if form.role.errors %}border-rose-500{% endif %}"
+                        class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-colors duration-200 {% if form.role.errors %}border-rose-500{% endif %}"
                         required
                     >
                         <option value="">Select a role</option>
@@ -117,7 +117,7 @@
                     <select 
                         name="department" 
                         id="{{ form.department.id_for_label }}"
-                        class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-colors duration-200"
+                        class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-colors duration-200"
                     >
                         <option value="">Select a department</option>
                         {% for value, label in form.department.field.choices %}
@@ -136,7 +136,7 @@
                         name="employee_id" 
                         id="{{ form.employee_id.id_for_label }}" 
                         value="{{ form.employee_id.value|default:'' }}"
-                        class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-colors duration-200"
+                        class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-colors duration-200"
                     >
                 </div>
 
@@ -150,7 +150,7 @@
                         name="phone" 
                         id="{{ form.phone.id_for_label }}" 
                         value="{{ form.phone.value|default:'' }}"
-                        class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-colors duration-200"
+                        class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-colors duration-200"
                     >
                 </div>
             </div>
@@ -168,7 +168,7 @@
                             type="password" 
                             name="password1" 
                             id="{{ form.password1.id_for_label }}"
-                            class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-colors duration-200 {% if form.password1.errors %}border-rose-500{% endif %}"
+                            class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-colors duration-200 {% if form.password1.errors %}border-rose-500{% endif %}"
                             required
                         >
                         {% if form.password1.errors %}
@@ -184,7 +184,7 @@
                             type="password" 
                             name="password2" 
                             id="{{ form.password2.id_for_label }}"
-                            class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-colors duration-200 {% if form.password2.errors %}border-rose-500{% endif %}"
+                            class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-colors duration-200 {% if form.password2.errors %}border-rose-500{% endif %}"
                             required
                         >
                         {% if form.password2.errors %}
@@ -203,7 +203,7 @@
                         name="is_active" 
                         id="{{ form.is_active.id_for_label }}"
                         {% if form.is_active.value %}checked{% endif %}
-                        class="w-5 h-5 rounded border-slate-300 text-blue-600 focus:ring-2 focus:ring-blue-500"
+                        class="w-5 h-5 rounded border-slate-300 text-emerald-600 focus:ring-2 focus:ring-emerald-500"
                     >
                     <label for="{{ form.is_active.id_for_label }}" class="text-sm font-medium text-slate-700">
                         Active Account
@@ -219,7 +219,7 @@
                 </a>
                 <button 
                     type="submit" 
-                    class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors duration-200 shadow-md hover:shadow-lg"
+                    class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg transition-colors duration-200 shadow-md hover:shadow-lg"
                 >
                     {% if user_obj %}Save Changes{% else %}Create User{% endif %}
                 </button>

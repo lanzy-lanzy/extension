@@ -18,8 +18,8 @@
 
             <div class="grid sm:grid-cols-2 gap-4 text-sm text-slate-600 mb-6">
                 <div class="rounded-lg bg-slate-50 border border-slate-100 p-4">
-                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">{% if proposal.proposal_type == 'EXTENSION' %}Proponent{% else %}Researcher{% endif %}</p>
-                    <p class="font-semibold text-slate-800">{{ proposal.faculty_author.get_full_name|default:proposal.faculty_author.username }}</p>
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">{{ proposal.participant_label }}</p>
+                    <p class="font-semibold text-slate-800">{{ proposal.participant_names }}</p>
                 </div>
                 <div class="rounded-lg bg-slate-50 border border-slate-100 p-4">
                     <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Submitted</p>
@@ -65,36 +65,36 @@
                     {% if proposal.proposal_document %}
                     <button type="button"
                             @click="openPreview('{{ proposal.proposal_document.url }}', 'Proposal Document', 'document')"
-                            class="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-left hover:bg-blue-50 hover:border-blue-200 transition">
+                            class="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-left hover:bg-emerald-50 hover:border-emerald-200 transition">
                         <span>
                             <span class="block text-sm font-semibold text-slate-800">Proposal Document</span>
                             <span class="block text-xs text-slate-500">Main submitted document</span>
                         </span>
-                        <span class="text-sm font-bold text-blue-700">Preview Proposal Document</span>
+                        <span class="text-sm font-bold text-emerald-700">Preview Proposal Document</span>
                     </button>
                     {% endif %}
 
                     {% if proposal.budget_pdf %}
                     <button type="button"
                             @click="openPreview('{{ proposal.budget_pdf.url }}', 'Budget PDF', 'document')"
-                            class="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-left hover:bg-blue-50 hover:border-blue-200 transition">
+                            class="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-left hover:bg-emerald-50 hover:border-emerald-200 transition">
                         <span>
                             <span class="block text-sm font-semibold text-slate-800">Budget PDF</span>
                             <span class="block text-xs text-slate-500">Budget or budget letter</span>
                         </span>
-                        <span class="text-sm font-bold text-blue-700">Preview Budget PDF</span>
+                        <span class="text-sm font-bold text-emerald-700">Preview Budget PDF</span>
                     </button>
                     {% endif %}
 
                     {% if proposal.supporting_image %}
                     <button type="button"
                             @click="openPreview('{{ proposal.supporting_image.url }}', 'Supporting Image', 'image')"
-                            class="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-left hover:bg-blue-50 hover:border-blue-200 transition">
+                            class="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-left hover:bg-emerald-50 hover:border-emerald-200 transition">
                         <span>
                             <span class="block text-sm font-semibold text-slate-800">Supporting Image</span>
                             <span class="block text-xs text-slate-500">Image or evidence</span>
                         </span>
-                        <span class="text-sm font-bold text-blue-700">Preview Supporting Image</span>
+                        <span class="text-sm font-bold text-emerald-700">Preview Supporting Image</span>
                     </button>
                     {% endif %}
 
@@ -196,7 +196,7 @@
                         <p class="text-xs text-slate-500">Review this file before submitting your decision.</p>
                     </div>
                     <div class="flex items-center gap-2">
-                        <a :href="previewUrl" target="_blank" class="px-3 py-2 text-sm font-semibold text-blue-700 bg-blue-50 rounded-lg hover:bg-blue-100">Open</a>
+                        <a :href="previewUrl" target="_blank" class="px-3 py-2 text-sm font-semibold text-emerald-700 bg-emerald-50 rounded-lg hover:bg-emerald-100">Open</a>
                         <button type="button" @click="closePreview()" class="px-3 py-2 text-sm font-semibold text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200">Close</button>
                     </div>
                 </div>

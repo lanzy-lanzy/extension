@@ -19,7 +19,7 @@
             <p class="text-xs font-bold uppercase text-slate-500">Recommended For Admin</p>
             <p class="text-2xl font-bold text-slate-900 mt-2">{{ total_recommended_for_admin }}</p>
         </div>
-        <a href="{% url 'proposal_list' %}?status=APPROVED&progress_status=ONGOING" class="metric-card bg-white border border-slate-200/60 rounded-2xl p-5 shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-blue-500/40">
+        <a href="{% url 'proposal_list' %}?status=APPROVED&progress_status=ONGOING" class="metric-card bg-white border border-slate-200/60 rounded-2xl p-5 shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
             <p class="text-xs font-bold uppercase text-slate-500">Ongoing</p>
             <p class="text-2xl font-bold text-slate-900 mt-2">{{ ongoing_projects }}</p>
         </a>
@@ -27,11 +27,11 @@
             <p class="text-xs font-bold uppercase text-slate-500">Completed</p>
             <p class="text-2xl font-bold text-slate-900 mt-2">{{ completed_projects }}</p>
         </a>
-        <a href="{% url 'proposal_list' %}?status=APPROVED&progress_status=PRESENTED" class="metric-card bg-white border border-slate-200/60 rounded-2xl p-5 shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+        <a href="{% url 'proposal_list' %}?status=APPROVED&progress_status=PRESENTED" class="metric-card bg-white border border-slate-200/60 rounded-2xl p-5 shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
             <p class="text-xs font-bold uppercase text-slate-500">Presented</p>
             <p class="text-2xl font-bold text-slate-900 mt-2">{{ presented_projects }}</p>
         </a>
-        <a href="{% url 'proposal_list' %}?status=APPROVED&progress_status=PUBLISHED" class="metric-card bg-white border border-slate-200/60 rounded-2xl p-5 shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-purple-500/40">
+        <a href="{% url 'proposal_list' %}?status=APPROVED&progress_status=PUBLISHED" class="metric-card bg-white border border-slate-200/60 rounded-2xl p-5 shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
             <p class="text-xs font-bold uppercase text-slate-500">Published</p>
             <p class="text-2xl font-bold text-slate-900 mt-2">{{ published_projects }}</p>
         </a>
@@ -49,7 +49,7 @@
                     <p class="font-semibold text-slate-800">{{ proposal.title }}</p>
                     <p class="text-xs text-slate-500">{{ proposal.faculty_author.get_full_name|default:proposal.faculty_author.username }}</p>
                 </div>
-                <a href="{% url 'proposal_recommend' proposal.pk %}" class="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-50 to-blue-100 text-blue-700 text-sm font-semibold border border-blue-200/60 hover:from-blue-100 hover:to-blue-200 transition">Recommend</a>
+                <a href="{% url 'proposal_recommend' proposal.pk %}" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-50 to-emerald-100 text-emerald-700 text-sm font-semibold border border-emerald-200/60 hover:from-emerald-100 hover:to-emerald-200 transition">Recommend</a>
             </div>
             {% empty %}
             <div class="px-6 py-12 text-center">

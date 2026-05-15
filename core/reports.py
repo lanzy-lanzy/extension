@@ -1,6 +1,7 @@
 from collections import Counter
 from datetime import date
 from io import BytesIO
+from xml.sax.saxutils import escape
 from urllib.parse import urlencode
 
 from django.core.paginator import Paginator
@@ -124,14 +125,13 @@ def get_report_context(user, params=None):
         ).distinct()
     elif user.is_research_extension_staff:
         scope_label = 'Research & Extension Staff'
-        scope_description = 'Research and extension proposals awaiting recommendation and approved projects.'
+        scope_description = 'Research and extension proposals, active project records, and quarterly reports available to R&E staff.'
         proposals = proposals.filter(
             Q(status=ProposalStatus.PENDING_RECOMMENDATION) |
             Q(status=ProposalStatus.RECOMMENDED_APPROVAL) |
+            Q(status=ProposalStatus.APPROVED) |
             Q(submitted_by=user)
         )
-        research_records = research_records.none()
-        extension_records = extension_records.none()
     else:
         scope_label = 'User'
         scope_description = 'Records available to your account.'
@@ -174,6 +174,10 @@ def get_report_context(user, params=None):
         narrative_reports = narrative_reports.filter(
             Q(extension_record__title__icontains=search) |
             Q(narrative__icontains=search) |
+            Q(activities_conducted__icontains=search) |
+            Q(outcomes_achieved__icontains=search) |
+            Q(challenges_encountered__icontains=search) |
+            Q(next_quarter_plans__icontains=search) |
             Q(submitted_by__first_name__icontains=search) |
             Q(submitted_by__last_name__icontains=search) |
             Q(submitted_by__username__icontains=search)
@@ -229,6 +233,7 @@ def get_report_context(user, params=None):
 
     total_funding = research_records.aggregate(total=Sum('funding_amount'))['total']
     total_beneficiaries = extension_records.aggregate(total=Sum('beneficiary_count'))['total'] or 0
+    total_report_beneficiaries = narrative_reports.aggregate(total=Sum('beneficiaries_reached'))['total'] or 0
 
     proposals_paginator = Paginator(proposals, per_page)
     research_paginator = Paginator(research_records, per_page)
@@ -254,6 +259,7 @@ def get_report_context(user, params=None):
         'total_funding': total_funding,
         'total_funding_display': _currency(total_funding),
         'total_beneficiaries': total_beneficiaries,
+        'total_report_beneficiaries': total_report_beneficiaries,
         'proposal_status_rows': _status_rows(proposals, Proposal._meta.get_field('status').choices),
         'research_status_rows': _status_rows(research_records, ResearchRecord._meta.get_field('status').choices),
         'extension_status_rows': _status_rows(extension_records, ExtensionRecord._meta.get_field('status').choices),
@@ -275,6 +281,10 @@ def _name(user):
     if not user:
         return 'Unassigned'
     return user.get_full_name() or user.username
+
+
+def _paragraph(value):
+    return escape(str(value or '')).replace('\n', '<br/>')
 
 
 def _add_table(story, title, headings, rows, styles):
@@ -369,12 +379,62 @@ def build_report_pdf(context, user):
             report.extension_record.title,
             report.get_quarter_display(),
             report.report_year,
+            report.beneficiaries_reached,
             _name(report.submitted_by),
             report.date_submitted.strftime('%Y-%m-%d'),
         ]
         for report in context['narrative_reports']
     ]
-    _add_table(story, 'Narrative Reports', ['Activity', 'Quarter', 'Year', 'Submitted By', 'Submitted'], report_rows, styles)
+    _add_table(story, 'Narrative Reports', ['Activity', 'Quarter', 'Year', 'Beneficiaries', 'Submitted By', 'Submitted'], report_rows, styles)
+
+    doc.build(story)
+    pdf = buffer.getvalue()
+    buffer.close()
+    return pdf
+
+
+def build_narrative_report_pdf(report, user):
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(
+        buffer,
+        pagesize=letter,
+        rightMargin=0.6 * inch,
+        leftMargin=0.6 * inch,
+        topMargin=0.6 * inch,
+        bottomMargin=0.6 * inch,
+    )
+    styles = getSampleStyleSheet()
+    story = [
+        Paragraph('Quarterly Narrative Report', styles['Title']),
+        Paragraph(f"Extension Activity: {_paragraph(report.extension_record.title)}", styles['Heading2']),
+        Paragraph(f"Generated for {_paragraph(_name(user))}", styles['BodyText']),
+        Paragraph(f"Generated: {timezone.localtime().strftime('%B %d, %Y %I:%M %p')}", styles['BodyText']),
+        Spacer(1, 0.2 * inch),
+    ]
+
+    summary_rows = [
+        ['Quarter', report.get_quarter_display()],
+        ['Year', report.report_year],
+        ['Reporting Period', report.reporting_period_display],
+        ['Submitted By', _name(report.submitted_by)],
+        ['Submitted On', report.date_submitted.strftime('%Y-%m-%d')],
+        ['Beneficiaries Reached', report.beneficiaries_reached],
+    ]
+    _add_table(story, 'Report Summary', ['Field', 'Value'], summary_rows, styles)
+
+    sections = [
+        ('Activities Conducted', report.activities_conducted or report.narrative),
+        ('Outcomes Achieved', report.outcomes_achieved),
+        ('Challenges Encountered', report.challenges_encountered or 'No challenges recorded.'),
+        ('Next Quarter Plans', report.next_quarter_plans),
+    ]
+    if report.narrative and report.activities_conducted:
+        sections.append(('Additional Narrative', report.narrative))
+
+    for title, text in sections:
+        story.append(Paragraph(title, styles['Heading2']))
+        story.append(Paragraph(_paragraph(text or 'Not provided.'), styles['BodyText']))
+        story.append(Spacer(1, 0.18 * inch))
 
     doc.build(story)
     pdf = buffer.getvalue()

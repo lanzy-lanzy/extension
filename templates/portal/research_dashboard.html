@@ -8,11 +8,11 @@
     <div class="overflow-hidden rounded-lg border border-slate-800 bg-slate-950 shadow-soft">
         <div class="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <p class="text-xs font-semibold uppercase tracking-widest text-blue-200">Operational summary</p>
+                <p class="text-xs font-semibold uppercase tracking-widest text-emerald-200">Operational summary</p>
                 <h1 class="mt-1 text-2xl font-bold tracking-tight text-white">Research Workspace</h1>
                 <p class="mt-1 max-w-2xl text-sm text-slate-300">Track research progress, publication status, and approved proposal references in a refined workspace.</p>
             </div>
-            <a href="{% url 'research_create' %}" class="inline-flex w-fit items-center rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-300/40">Add Research</a>
+            <a href="{% url 'research_create' %}" class="inline-flex w-fit items-center rounded-md bg-emerald-600 px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-300/40">Add Research</a>
         </div>
     </div>
 
@@ -22,10 +22,10 @@
             <p class="mt-2 text-3xl font-bold tracking-tight text-slate-950">{{ total_research }}</p>
             <p class="mt-4 text-sm font-medium text-slate-600">Assigned records</p>
         </div>
-        <div class="metric-card rounded-lg border border-slate-200 border-l-4 border-l-blue-600 bg-white p-5 shadow-sm">
+        <div class="metric-card rounded-lg border border-slate-200 border-l-4 border-l-emerald-600 bg-white p-5 shadow-sm">
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Ongoing</p>
             <p class="mt-2 text-3xl font-bold tracking-tight text-slate-950">{{ ongoing_research }}</p>
-            <p class="mt-4 text-sm font-medium text-blue-700">In progress</p>
+            <p class="mt-4 text-sm font-medium text-emerald-700">In progress</p>
         </div>
         <div class="metric-card rounded-lg border border-slate-200 border-l-4 border-l-violet-600 bg-white p-5 shadow-sm">
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Published</p>
@@ -56,13 +56,13 @@
                     </div>
                     <div class="flex items-center gap-3">
                         <span class="inline-flex w-fit items-center rounded-md px-2.5 py-1 text-xs font-bold uppercase tracking-wide
-                            {% if research.status == 'ONGOING' %}bg-blue-50 text-blue-700 ring-1 ring-blue-200
+                            {% if research.status == 'ONGOING' %}bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200
                             {% elif research.status == 'COMPLETED' %}bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200
                             {% elif research.status == 'PUBLISHED' %}bg-violet-50 text-violet-700 ring-1 ring-violet-200
                             {% else %}bg-slate-100 text-slate-700 ring-1 ring-slate-200{% endif %}">
                             {{ research.get_status_display }}
                         </span>
-                        <a href="{% url 'research_detail' research.pk %}" class="text-sm font-semibold text-blue-700 hover:text-blue-800">View</a>
+                        <a href="{% url 'research_detail' research.pk %}" class="text-sm font-semibold text-emerald-700 hover:text-emerald-800">View</a>
                     </div>
                 </div>
                 {% empty %}
@@ -81,7 +81,7 @@
             </div>
             <div class="p-5">
                 <p class="text-sm leading-6 text-slate-600">Browse approved faculty proposals to review abstracts, align references, and support research monitoring.</p>
-                <a href="{% url 'faculty_abstracts' %}" class="mt-5 inline-flex items-center rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-blue-300 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/30">Browse Faculty Proposals</a>
+                <a href="{% url 'faculty_abstracts' %}" class="mt-5 inline-flex items-center rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">Browse Faculty Proposals</a>
             </div>
         </div>
     </div>

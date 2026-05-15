@@ -37,10 +37,10 @@
                     </svg>
                 </div>
                 <input type="text" name="search" value="{{ request.GET.search }}" placeholder="Search title, author, or document filename..."
-                    class="w-full pl-10 pr-4 py-2.5 bg-slate-50/80 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all font-medium text-slate-700 placeholder-slate-400">
+                    class="w-full pl-10 pr-4 py-2.5 bg-slate-50/80 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all font-medium text-slate-700 placeholder-slate-400">
             </div>
 
-            <select name="status" class="w-full py-2.5 px-4 bg-slate-50/80 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            <select name="status" class="w-full py-2.5 px-4 bg-slate-50/80 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
                 <option value="">All Statuses</option>
                 {% for value, label in status_choices %}
                 <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>
@@ -49,21 +49,21 @@
                 {% endfor %}
             </select>
 
-            <select name="proposal_type" class="w-full py-2.5 px-4 bg-slate-50/80 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            <select name="proposal_type" class="w-full py-2.5 px-4 bg-slate-50/80 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
                 <option value="">All Types</option>
                 {% for value, label in type_choices %}
                 <option value="{{ value }}" {% if request.GET.proposal_type == value %}selected{% endif %}>{{ label }}</option>
                 {% endfor %}
             </select>
 
-            <select name="document_status" class="w-full py-2.5 px-4 bg-slate-50/80 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            <select name="document_status" class="w-full py-2.5 px-4 bg-slate-50/80 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
                 <option value="">All Documents</option>
                 <option value="complete" {% if document_status == 'complete' %}selected{% endif %}>Complete Requirements</option>
                 <option value="missing" {% if document_status == 'missing' %}selected{% endif %}>Missing Requirements</option>
             </select>
 
             <div class="flex gap-2">
-                <button type="submit" class="flex-1 lg:flex-none px-5 py-2.5 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-xl text-sm font-bold hover:from-blue-700 hover:to-blue-800 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all shadow-lg shadow-blue-500/25">
+                <button type="submit" class="flex-1 lg:flex-none px-5 py-2.5 bg-gradient-to-r from-emerald-600 to-emerald-700 text-white rounded-xl text-sm font-bold hover:from-emerald-700 hover:to-emerald-800 focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 transition-all shadow-lg shadow-emerald-500/25">
                     Search
                 </button>
                 {% if request.GET.search or request.GET.status or request.GET.proposal_type or request.GET.document_status %}
@@ -89,10 +89,10 @@
                 </thead>
                 <tbody class="divide-y divide-slate-100/80">
                     {% for card in page_obj %}
-                    <tr class="hover:bg-gradient-to-r hover:from-slate-50 hover:to-blue-50/30 transition-all duration-200 align-top group">
+                    <tr class="hover:bg-gradient-to-r hover:from-slate-50 hover:to-emerald-50/30 transition-all duration-200 align-top group">
                         <td class="px-6 py-5 w-[340px]">
                             <div class="flex flex-col gap-2.5">
-                                <a href="{% url 'proposal_detail' card.proposal.pk %}" class="font-extrabold text-sm text-slate-900 hover:text-blue-600 leading-5 transition-colors">
+                                <a href="{% url 'proposal_detail' card.proposal.pk %}" class="font-extrabold text-sm text-slate-900 hover:text-emerald-600 leading-5 transition-colors">
                                     {{ card.proposal.title }}
                                 </a>
                                 <p class="text-xs text-slate-500">
@@ -103,16 +103,16 @@
                                 <div class="flex flex-wrap gap-2">
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold border shadow-sm
                                         {% if card.proposal.status == 'PENDING_RECOMMENDATION' %}bg-amber-50 text-amber-700 border-amber-200
-                                        {% elif card.proposal.status == 'RECOMMENDED_APPROVAL' %}bg-blue-50 text-blue-700 border-blue-200
-                                        {% elif card.proposal.status == 'RECOMMENDED_REVISION' %}bg-orange-50 text-orange-700 border-orange-200
+                                        {% elif card.proposal.status == 'RECOMMENDED_APPROVAL' %}bg-emerald-50 text-emerald-700 border-emerald-200
+                                        {% elif card.proposal.status == 'RECOMMENDED_REVISION' %}bg-emerald-50 text-emerald-700 border-emerald-200
                                         {% elif card.proposal.status == 'APPROVED' %}bg-emerald-50 text-emerald-700 border-emerald-200
                                         {% elif card.proposal.status == 'REJECTED' %}bg-red-50 text-red-700 border-red-200
                                         {% else %}bg-slate-50 text-slate-700 border-slate-200{% endif %}">
                                         {% if card.proposal.status == 'APPROVED' %}Approved by Admin{% else %}{{ card.proposal.get_status_display }}{% endif %}
                                     </span>
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold border shadow-sm
-                                        {% if card.proposal.proposal_type == 'RESEARCH' %}bg-blue-50 text-blue-700 border-blue-200
-                                        {% else %}bg-orange-50 text-orange-700 border-orange-200{% endif %}">
+                                        {% if card.proposal.proposal_type == 'RESEARCH' %}bg-emerald-50 text-emerald-700 border-emerald-200
+                                        {% else %}bg-emerald-50 text-emerald-700 border-emerald-200{% endif %}">
                                         {{ card.proposal.get_proposal_type_display }}
                                     </span>
                                     {% if card.proposal.project_progress_status %}
@@ -157,7 +157,7 @@
                                         <td class="py-2 text-right">
                                             {% if document.uploaded %}
                                             <div class="flex justify-end gap-2">
-                                                <button type="button" x-data @click="$dispatch('open-document-preview', { url: '{{ document.file.url }}', title: '{{ document.label|escapejs }}' })" class="text-[11px] font-bold text-blue-600 hover:text-blue-700 transition-colors">Preview</button>
+                                                <button type="button" x-data @click="$dispatch('open-document-preview', { url: '{{ document.file.url }}', title: '{{ document.label|escapejs }}' })" class="text-[11px] font-bold text-emerald-600 hover:text-emerald-700 transition-colors">Preview</button>
                                                 <a href="{{ document.file.url }}" download class="text-[11px] font-bold text-slate-500 hover:text-slate-800 transition-colors">Download</a>
                                             </div>
                                             {% else %}
@@ -191,7 +191,7 @@
 
                         <td class="px-6 py-5 w-[280px]">
                             {% if card.latest_event %}
-                            <div class="bg-gradient-to-r from-slate-50 to-blue-50/30 rounded-xl p-3 border border-slate-200/60">
+                            <div class="bg-gradient-to-r from-slate-50 to-emerald-50/30 rounded-xl p-3 border border-slate-200/60">
                                 <p class="text-sm font-bold text-slate-800 leading-5">{{ card.latest_event.title }}</p>
                                 <p class="text-xs text-slate-500 mt-1.5">{{ card.latest_event.created_at|date:"M d, Y g:i A" }}</p>
                                 {% if card.latest_event.actor %}
@@ -207,7 +207,7 @@
 
                         <td class="px-6 py-5 text-right w-[160px]">
                             <div class="flex items-center justify-end gap-2">
-                                <a href="{% url 'proposal_detail' card.proposal.pk %}" class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-blue-50 to-blue-100 text-blue-600 hover:from-blue-100 hover:to-blue-200 transition-all shadow-sm border border-blue-200/60" title="View proposal">
+                                <a href="{% url 'proposal_detail' card.proposal.pk %}" class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-50 to-emerald-100 text-emerald-600 hover:from-emerald-100 hover:to-emerald-200 transition-all shadow-sm border border-emerald-200/60" title="View proposal">
                                     <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>

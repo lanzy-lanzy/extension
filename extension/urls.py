@@ -8,4 +8,5 @@ urlpatterns = [
     path('<int:pk>/edit/', views.extension_edit, name='extension_edit'),
     path('<int:pk>/reports/add/', views.add_narrative_report, name='add_extension_report'),
     path('reports/quarterly/', views.quarterly_reports_list, name='quarterly_reports'),
+    path('reports/<int:pk>/pdf/', views.narrative_report_pdf, name='narrative_report_pdf'),
 ]

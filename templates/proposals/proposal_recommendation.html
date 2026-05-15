@@ -7,7 +7,7 @@
     <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
-                <p class="text-xs font-bold uppercase tracking-wider text-blue-600">Staff Recommendation Workspace</p>
+                <p class="text-xs font-bold uppercase tracking-wider text-emerald-600">Staff Recommendation Workspace</p>
                 <h1 class="text-2xl font-extrabold text-slate-900 mt-1">{{ proposal.title }}</h1>
                 <p class="text-sm text-slate-500 mt-2">Review the faculty submission, inspect attachments, and record the next step for the proposal lifecycle.</p>
             </div>
@@ -19,7 +19,7 @@
                     {{ proposal.get_proposal_type_display }}
                 </span>
                 {% if proposal.project_progress_status %}
-                <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold">
+                <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
                     {{ proposal.get_project_progress_status_display }}
                 </span>
                 {% endif %}
@@ -37,8 +37,8 @@
             </div>
             <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 text-sm text-slate-600 my-6">
                 <div class="rounded-lg bg-slate-50 border border-slate-100 p-4">
-                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">{% if proposal.proposal_type == 'EXTENSION' %}Proponent{% else %}Researcher{% endif %}</p>
-                    <p class="font-semibold text-slate-800">{{ proposal.faculty_author.get_full_name|default:proposal.faculty_author.username }}</p>
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">{{ proposal.participant_label }}</p>
+                    <p class="font-semibold text-slate-800">{{ proposal.participant_names }}</p>
                 </div>
                 <div class="rounded-lg bg-slate-50 border border-slate-100 p-4">
                     <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Submitted By</p>
@@ -84,17 +84,17 @@
             <div class="mt-6 border-t border-slate-200 pt-6">
                 <div class="flex items-center justify-between mb-3">
                     <h2 class="text-base font-bold text-slate-900">Document Version History</h2>
-                    <span class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-100">{{ document_versions|length }} version{{ document_versions|length|pluralize }}</span>
+                    <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-100">{{ document_versions|length }} version{{ document_versions|length|pluralize }}</span>
                 </div>
                 <div class="space-y-2">
                     {% for version in document_versions %}
                     <div class="flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
-                        <div class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-bold">v{{ version.version_number }}</div>
+                        <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">v{{ version.version_number }}</div>
                         <div class="flex-1 min-w-0">
                             <p class="text-sm font-bold text-slate-800 truncate">{{ version.version_notes|default:"Document uploaded" }}</p>
                             <p class="text-xs text-slate-500">{{ version.uploaded_at|date:"M d, Y g:i A" }}{% if version.uploaded_by %} by {{ version.uploaded_by.get_full_name|default:version.uploaded_by.username }}{% endif %}</p>
                         </div>
-                        <button type="button" x-data @click="$dispatch('open-document-preview', { url: '{{ version.document.url }}', title: 'v{{ version.version_number }} - {{ version.version_notes|default:"Proposal Document"|escapejs }}' })" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-blue-700 hover:bg-blue-50">Preview</button>
+                        <button type="button" x-data @click="$dispatch('open-document-preview', { url: '{{ version.document.url }}', title: 'v{{ version.version_number }} - {{ version.version_notes|default:"Proposal Document"|escapejs }}' })" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-emerald-700 hover:bg-emerald-50">Preview</button>
                     </div>
                     {% endfor %}
                 </div>
@@ -131,22 +131,22 @@
                     {% endif %}
                 </div>
 
-                <div id="recommendation-requirements" class="rounded-lg border border-orange-100 bg-orange-50/80 p-4 space-y-4">
+                <div id="recommendation-requirements" class="rounded-lg border border-emerald-100 bg-emerald-50/80 p-4 space-y-4">
                     <div>
-                        <h3 class="text-sm font-bold text-orange-900">Missing Requirements for Resubmission</h3>
-                        <p class="text-xs text-orange-700 mt-1">Select the exact items faculty must upload before staff recommendation can continue.</p>
+                        <h3 class="text-sm font-bold text-emerald-900">Missing Requirements for Resubmission</h3>
+                        <p class="text-xs text-emerald-700 mt-1">Select the exact items faculty must upload before staff recommendation can continue.</p>
                     </div>
 
                     <div class="space-y-2">
                         {% for checkbox in form.missing_requirements %}
-                        <label class="flex items-center gap-3 rounded-md bg-white border border-orange-100 px-3 py-2 text-sm font-medium text-slate-700">
+                        <label class="flex items-center gap-3 rounded-md bg-white border border-emerald-100 px-3 py-2 text-sm font-medium text-slate-700">
                             {{ checkbox.tag }}
                             <span>{{ checkbox.choice_label }}</span>
                         </label>
                         {% endfor %}
                     </div>
                     {% if form.missing_requirements.errors %}
-                    <p class="text-orange-800 text-sm font-semibold">{{ form.missing_requirements.errors.0 }}</p>
+                    <p class="text-emerald-800 text-sm font-semibold">{{ form.missing_requirements.errors.0 }}</p>
                     {% endif %}
 
                     <div>

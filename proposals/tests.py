@@ -1,5 +1,6 @@
 import tempfile
 from datetime import date
+from decimal import Decimal
 from html.parser import HTMLParser
 
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -10,6 +11,7 @@ from django.utils import timezone
 from users.models import CustomUser, UserRole
 
 from . import models as proposal_models
+from .forms import ProposalForm
 from .models import (
     Proposal,
     ProposalStatus,
@@ -19,6 +21,120 @@ from .models import (
     ProposalTrackingEvent,
     ProposalTrackingEventType,
 )
+
+
+class ProposalParticipantLabelTests(TestCase):
+    def setUp(self):
+        self.faculty = CustomUser.objects.create_user(
+            username='label-faculty',
+            password='password',
+            role=UserRole.FACULTY,
+        )
+
+    def build_form(self, proposal_type, project_status):
+        proposal = Proposal(
+            title='Participant Label Proposal',
+            proposal_type=proposal_type,
+            project_progress_status=project_status,
+            faculty_author=self.faculty,
+            submitted_by=self.faculty,
+            status=ProposalStatus.PENDING_RECOMMENDATION,
+        )
+        return ProposalForm(instance=proposal), proposal
+
+    def test_research_ongoing_uses_researcher_labels(self):
+        form, proposal = self.build_form(ProposalType.RESEARCH, ProjectProgressStatus.ONGOING)
+        proposal.researchers = 'Dr. Ada Santos; Prof. Nilo Cruz'
+
+        self.assertEqual(proposal.participant_label, 'Researchers')
+        self.assertEqual(proposal.participant_names, 'Dr. Ada Santos; Prof. Nilo Cruz')
+        self.assertEqual(form.fields['authors'].label, 'Researcher/s')
+        self.assertEqual(form.fields['researchers'].label, 'Researcher/s')
+
+    def test_extension_uses_proponent_labels(self):
+        form, proposal = self.build_form(ProposalType.EXTENSION, ProjectProgressStatus.ONGOING)
+        proposal.researchers = 'Community Office Team'
+
+        self.assertEqual(proposal.participant_label, 'Proponents')
+        self.assertEqual(proposal.participant_names, 'Community Office Team')
+        self.assertEqual(form.fields['authors'].label, 'Proponent/s')
+        self.assertEqual(form.fields['researchers'].label, 'Proponent/s')
+
+
+@override_settings(MEDIA_ROOT=tempfile.mkdtemp())
+class ProposalBudgetFormTests(TestCase):
+    def setUp(self):
+        self.faculty = CustomUser.objects.create_user(
+            username='budget-faculty',
+            password='password',
+            role=UserRole.FACULTY,
+        )
+
+    def form_data(self, **overrides):
+        data = {
+            'title': 'Budget Toggle Proposal',
+            'full_description': 'This full description is long enough for an ongoing proposal.',
+            'proposal_type': ProposalType.RESEARCH,
+            'project_status': ProjectProgressStatus.ONGOING,
+            'funded': 'False',
+            'funded_by': '',
+            'amount_funded': '',
+        }
+        data.update(overrides)
+        return data
+
+    def form_files(self):
+        return {
+            'proposal_document': SimpleUploadedFile(
+                'proposal.pdf',
+                b'%PDF-1.4 proposal',
+                content_type='application/pdf',
+            ),
+            'budget_pdf': SimpleUploadedFile(
+                'budget.pdf',
+                b'%PDF-1.4 budget',
+                content_type='application/pdf',
+            ),
+        }
+
+    def test_no_funding_clears_hidden_detail_fields(self):
+        form = ProposalForm(data=self.form_data(), files=self.form_files(), user=self.faculty)
+
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertIs(form.cleaned_data['funded'], False)
+        self.assertEqual(form.cleaned_data['funded_by'], '')
+        self.assertIsNone(form.cleaned_data['amount_funded'])
+
+    def test_yes_funding_keeps_detail_fields(self):
+        form = ProposalForm(
+            data=self.form_data(
+                funded='True',
+                funded_by='CHED',
+                amount_funded='50000',
+            ),
+            files=self.form_files(),
+            user=self.faculty,
+        )
+
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertIs(form.cleaned_data['funded'], True)
+        self.assertEqual(form.cleaned_data['funded_by'], 'CHED')
+        self.assertEqual(form.cleaned_data['amount_funded'], Decimal('50000'))
+
+    def test_yes_funding_defaults_empty_amount_to_zero(self):
+        form = ProposalForm(
+            data=self.form_data(
+                funded='True',
+                funded_by='Funding Office',
+                amount_funded='',
+            ),
+            files=self.form_files(),
+            user=self.faculty,
+        )
+
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertIs(form.cleaned_data['funded'], True)
+        self.assertEqual(form.cleaned_data['amount_funded'], Decimal('0.00'))
 
 
 class ProposalListTableParser(HTMLParser):
@@ -443,10 +559,30 @@ class ProposalTwoStageWorkflowViewTests(TestCase):
         self.assertContains(response, 'Publication Submission')
         self.assertContains(response, 'Upload publication details and supporting journal documents.')
         self.assertContains(response, 'Researcher/s')
+        self.assertContains(response, "projectStatus === 'ONGOING' || projectStatus === 'COMPLETED'")
+        self.assertContains(response, 'participantPlaceholder')
+        self.assertContains(response, 'type="radio"')
+        self.assertContains(response, 'x-show="showFundingDetails"')
+        self.assertContains(response, 'Funding organization or entity')
+        self.assertNotContains(response, 'Unknown')
         self.assertContains(response, 'Presenter')
         self.assertContains(response, 'Activity/Event Where Presented')
         self.assertContains(response, 'Proponent/s')
         self.assertContains(response, 'Name of Journal')
+
+    def test_ongoing_submission_can_store_researchers(self):
+        self.client.login(username='workflow-faculty-view', password='password')
+
+        response = self.client.post(
+            reverse('proposal_create'),
+            self.proposal_payload(researchers='Dr. Ada Santos; Prof. Nilo Cruz'),
+        )
+
+        self.assertRedirects(response, reverse('proposal_list'))
+        created = Proposal.objects.get(title='Submitted Workflow Proposal')
+        self.assertEqual(created.project_progress_status, ProjectProgressStatus.ONGOING)
+        self.assertEqual(created.participant_label, 'Researchers')
+        self.assertEqual(created.participant_names, 'Dr. Ada Santos; Prof. Nilo Cruz')
 
     def test_staff_can_submit_on_behalf_of_faculty(self):
         self.client.login(username='workflow-staff-view', password='password')

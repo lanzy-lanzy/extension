@@ -5,18 +5,18 @@
 {% block content %}
 <div class="max-w-2xl mx-auto mt-8 mb-12">
     <div class="bg-white rounded-2xl shadow-card border border-slate-100 overflow-hidden relative">
-        <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-500 to-indigo-600"></div>
+        <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-emerald-500 to-emerald-600"></div>
         
         <div class="p-6 md:p-8">
             <div class="mb-8">
-                <a href="{% url 'extension_detail' record.pk %}" class="inline-flex items-center text-sm font-bold text-slate-500 hover:text-blue-600 transition-colors mb-4">
+                <a href="{% url 'extension_detail' record.pk %}" class="inline-flex items-center text-sm font-bold text-slate-500 hover:text-emerald-600 transition-colors mb-4">
                     <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
                     Back to Project
                 </a>
                 <h1 class="text-2xl font-extrabold text-slate-800 tracking-tight">
                     Submit Narrative Report
                 </h1>
-                <p class="text-slate-500 mt-2 font-medium">For project: <span class="text-blue-600">{{ record.title }}</span></p>
+                <p class="text-slate-500 mt-2 font-medium">For project: <span class="text-emerald-600">{{ record.title }}</span></p>
             </div>
 
             <form method="post" enctype="multipart/form-data" class="space-y-6">
@@ -39,8 +39,65 @@
                     </div>
                 </div>
 
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="{{ form.reporting_period_start.id_for_label }}" class="block text-sm font-bold text-slate-700 mb-2">Reporting Period Start</label>
+                        {{ form.reporting_period_start }}
+                        {% if form.reporting_period_start.errors %}
+                            <p class="text-red-500 text-xs mt-1">{{ form.reporting_period_start.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label for="{{ form.reporting_period_end.id_for_label }}" class="block text-sm font-bold text-slate-700 mb-2">Reporting Period End</label>
+                        {{ form.reporting_period_end }}
+                        {% if form.reporting_period_end.errors %}
+                            <p class="text-red-500 text-xs mt-1">{{ form.reporting_period_end.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
                 <div>
-                    <label for="{{ form.narrative.id_for_label }}" class="block text-sm font-bold text-slate-700 mb-2">Narrative Report</label>
+                    <label for="{{ form.activities_conducted.id_for_label }}" class="block text-sm font-bold text-slate-700 mb-2">Activities Conducted</label>
+                    {{ form.activities_conducted }}
+                    {% if form.activities_conducted.errors %}
+                        <p class="text-red-500 text-xs mt-1">{{ form.activities_conducted.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ form.beneficiaries_reached.id_for_label }}" class="block text-sm font-bold text-slate-700 mb-2">Beneficiaries Reached</label>
+                    {{ form.beneficiaries_reached }}
+                    {% if form.beneficiaries_reached.errors %}
+                        <p class="text-red-500 text-xs mt-1">{{ form.beneficiaries_reached.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ form.outcomes_achieved.id_for_label }}" class="block text-sm font-bold text-slate-700 mb-2">Outcomes Achieved</label>
+                    {{ form.outcomes_achieved }}
+                    {% if form.outcomes_achieved.errors %}
+                        <p class="text-red-500 text-xs mt-1">{{ form.outcomes_achieved.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ form.challenges_encountered.id_for_label }}" class="block text-sm font-bold text-slate-700 mb-2">Challenges Encountered</label>
+                    {{ form.challenges_encountered }}
+                    {% if form.challenges_encountered.errors %}
+                        <p class="text-red-500 text-xs mt-1">{{ form.challenges_encountered.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ form.next_quarter_plans.id_for_label }}" class="block text-sm font-bold text-slate-700 mb-2">Next Quarter Plans</label>
+                    {{ form.next_quarter_plans }}
+                    {% if form.next_quarter_plans.errors %}
+                        <p class="text-red-500 text-xs mt-1">{{ form.next_quarter_plans.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ form.narrative.id_for_label }}" class="block text-sm font-bold text-slate-700 mb-2">Additional Narrative</label>
                     {{ form.narrative }}
                     <p class="text-xs text-slate-400 mt-2">{{ form.narrative.help_text }}</p>
                     {% if form.narrative.errors %}
@@ -64,7 +121,7 @@
                 {% endif %}
 
                 <div class="flex justify-end pt-4 border-t border-slate-100">
-                    <button type="submit" class="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-bold rounded-xl hover:from-blue-700 hover:to-indigo-700 shadow-md hover:shadow-lg transition-all focus:ring-2 focus:ring-blue-500/50">
+                    <button type="submit" class="px-6 py-2.5 bg-gradient-to-r from-emerald-600 to-emerald-600 text-white text-sm font-bold rounded-xl hover:from-emerald-700 hover:to-emerald-700 shadow-md hover:shadow-lg transition-all focus:ring-2 focus:ring-emerald-500/50">
                         Submit Report
                     </button>
                 </div>

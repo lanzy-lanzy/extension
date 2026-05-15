@@ -4,7 +4,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from extension.models import ExtensionRecord, ExtensionStatus
+from extension.models import ExtensionRecord, ExtensionStatus, NarrativeReport, ReportQuarter
 from proposals.models import Proposal, ProposalStatus, ProposalType
 from research.models import ResearchRecord, ResearchStatus
 from users.models import CustomUser, UserRole
@@ -75,6 +75,19 @@ class ComprehensiveReportsTests(TestCase):
             beneficiary_count=40,
         )
         self.extension_record.team_members.add(self.faculty)
+        self.narrative_report = NarrativeReport.objects.create(
+            extension_record=self.extension_record,
+            quarter=ReportQuarter.Q1,
+            report_year=2026,
+            reporting_period_start=date(2026, 1, 1),
+            reporting_period_end=date(2026, 3, 31),
+            activities_conducted='Safety orientation and household coaching.',
+            beneficiaries_reached=40,
+            outcomes_achieved='Improved household storage practices.',
+            challenges_encountered='Rain delayed one session.',
+            next_quarter_plans='Conduct follow-up quality testing.',
+            submitted_by=self.extension_staff,
+        )
 
         Proposal.objects.filter(pk=self.faculty_proposal.pk).update(
             date_submitted=timezone.make_aware(datetime(2026, 1, 15, 9, 0))
@@ -99,6 +112,7 @@ class ComprehensiveReportsTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Faculty Water Quality Study')
         self.assertContains(response, 'Barangay Skills Training')
+        self.assertContains(response, 'Improved household storage practices.')
         self.assertNotContains(response, 'Other Faculty Proposal')
 
     def test_admin_report_includes_institution_wide_records(self):
@@ -109,6 +123,15 @@ class ComprehensiveReportsTests(TestCase):
         self.assertContains(response, 'Faculty Water Quality Study')
         self.assertContains(response, 'Other Faculty Proposal')
         self.assertContains(response, 'Barangay Skills Training')
+
+    def test_staff_report_includes_quarterly_narrative_reports(self):
+        self.client.login(username='researcher', password='password')
+
+        response = self.client.get(reverse('comprehensive_reports'))
+
+        self.assertContains(response, 'Barangay Skills Training')
+        self.assertContains(response, 'Improved household storage practices.')
+        self.assertContains(response, reverse('narrative_report_pdf', args=[self.narrative_report.pk]))
 
     def test_pdf_export_returns_pdf_attachment(self):
         self.client.login(username='admin', password='password')

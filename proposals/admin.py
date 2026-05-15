@@ -13,7 +13,7 @@ class ProposalAdmin(admin.ModelAdmin):
         ('Basic Information', {
             'fields': ('title', 'abstract', 'full_description', 'proposal_type')
         }),
-        ('Authors', {
+        ('Researchers / Proponents', {
             'fields': ('faculty_author', 'research_staff')
         }),
         ('Documents', {

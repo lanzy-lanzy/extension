@@ -9,9 +9,9 @@
             <h1 class="text-2xl font-bold text-gray-800">{{ proposal.title }}</h1>
             <span class="px-3 py-1 text-sm rounded-full
                 {% if proposal.status == 'PENDING_RECOMMENDATION' %}bg-yellow-100 text-yellow-800
-                {% elif proposal.status == 'RECOMMENDED_APPROVAL' %}bg-indigo-100 text-indigo-800
-                {% elif proposal.status == 'RECOMMENDED_REVISION' %}bg-orange-100 text-orange-800
-                {% elif proposal.status == 'APPROVED' %}bg-green-100 text-green-800
+                {% elif proposal.status == 'RECOMMENDED_APPROVAL' %}bg-emerald-100 text-emerald-800
+                {% elif proposal.status == 'RECOMMENDED_REVISION' %}bg-emerald-100 text-emerald-800
+                {% elif proposal.status == 'APPROVED' %}bg-emerald-100 text-emerald-800
                 {% elif proposal.status == 'REJECTED' %}bg-red-100 text-red-800
                 {% else %}bg-gray-100 text-gray-800{% endif %}">
                 {{ proposal.get_status_display }}
@@ -20,7 +20,7 @@
         
         <div class="grid grid-cols-2 gap-4 mb-6 text-sm text-gray-600">
             <div>
-                <p><span class="font-medium">{% if proposal.proposal_type == 'EXTENSION' %}Proponent{% else %}Researcher{% endif %}:</span> {{ proposal.faculty_author.get_full_name|default:proposal.faculty_author.username }}</p>
+                <p><span class="font-medium">{{ proposal.participant_label }}:</span> {{ proposal.participant_names }}</p>
                 <p><span class="font-medium">Type:</span> {{ proposal.get_proposal_type_display }}</p>
                 <p><span class="font-medium">School:</span> {{ proposal.school|default:"Not set" }}</p>
                 {% if proposal.project_progress_status %}
@@ -72,22 +72,22 @@
         {% if document_versions %}
         <div class="mb-6">
             <h2 class="text-lg font-semibold mb-3 flex items-center gap-2">
-                <svg class="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 Version History
-                <span class="ml-1 px-2 py-0.5 bg-indigo-100 text-indigo-700 text-xs font-bold rounded-full">{{ document_versions|length }}</span>
+                <span class="ml-1 px-2 py-0.5 bg-emerald-100 text-emerald-700 text-xs font-bold rounded-full">{{ document_versions|length }}</span>
             </h2>
             <div class="space-y-2">
                 {% for version in document_versions %}
                 <div x-data class="flex items-center gap-3 p-3 border rounded-lg hover:shadow-sm transition-all
-                    {% if forloop.first %}border-indigo-300 bg-indigo-50/30{% else %}border-gray-200 bg-white{% endif %}">
+                    {% if forloop.first %}border-emerald-300 bg-emerald-50/30{% else %}border-gray-200 bg-white{% endif %}">
                     <div class="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 font-bold text-xs
-                        {% if forloop.first %}bg-indigo-600 text-white{% else %}bg-gray-100 text-gray-500{% endif %}">
+                        {% if forloop.first %}bg-emerald-600 text-white{% else %}bg-gray-100 text-gray-500{% endif %}">
                         v{{ version.version_number }}
                     </div>
                     <div class="flex-1 min-w-0">
                         <div class="flex items-center gap-2">
                             <p class="font-medium text-gray-800 text-sm truncate">{{ version.version_notes|default:"Document uploaded" }}</p>
-                            {% if forloop.first %}<span class="px-1.5 py-0.5 bg-indigo-100 text-indigo-700 text-[10px] font-bold uppercase rounded">Latest</span>{% endif %}
+                            {% if forloop.first %}<span class="px-1.5 py-0.5 bg-emerald-100 text-emerald-700 text-[10px] font-bold uppercase rounded">Latest</span>{% endif %}
                         </div>
                         <p class="text-xs text-gray-500">
                             {{ version.uploaded_at|date:"M d, Y \a\t g:i A" }}
@@ -97,11 +97,11 @@
                     <div class="flex items-center gap-1 flex-shrink-0">
                         {% if version.document.name|lower|slice:"-4:" == ".pdf" %}
                         <button @click="$dispatch('open-document-preview', { url: '{{ version.document.url }}', title: 'v{{ version.version_number }}' })"
-                            class="p-1.5 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded transition-colors" title="Preview">
+                            class="p-1.5 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded transition-colors" title="Preview">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                         </button>
                         {% endif %}
-                        <a href="{{ version.document.url }}" download class="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors" title="Download">
+                        <a href="{{ version.document.url }}" download class="p-1.5 text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 rounded transition-colors" title="Download">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                         </a>
                     </div>
@@ -114,8 +114,8 @@
         {% include 'proposals/partials/proposal_tracking_timeline.html' %}
         
         {% if proposal.recommended_by or proposal.status == 'RECOMMENDED_REVISION' or proposal.status == 'RECOMMENDED_APPROVAL' %}
-        <div class="bg-blue-50 border border-blue-100 rounded-lg p-4 mb-6">
-            <h2 class="text-lg font-semibold mb-2 text-blue-900">Staff Recommendation</h2>
+        <div class="bg-emerald-50 border border-emerald-100 rounded-lg p-4 mb-6">
+            <h2 class="text-lg font-semibold mb-2 text-emerald-900">Staff Recommendation</h2>
             <p class="text-gray-700 whitespace-pre-line">{{ proposal.recommendation_notes|default:"No recommendation notes provided." }}</p>
             {% if proposal.recommended_by %}
             <p class="text-sm text-gray-500 mt-2">Recommended by {{ proposal.recommended_by.get_full_name|default:proposal.recommended_by.username }} on {{ proposal.recommended_at|date:"M d, Y" }}</p>
@@ -172,7 +172,7 @@
                 {% if resubmission_form.non_field_errors %}
                 <p class="text-red-600 text-sm">{{ resubmission_form.non_field_errors.0 }}</p>
                 {% endif %}
-                <button type="submit" class="px-5 py-2.5 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700">
+                <button type="submit" class="px-5 py-2.5 bg-emerald-600 text-white rounded-lg font-semibold hover:bg-emerald-700">
                     Resubmit Proposal
                 </button>
             </form>
@@ -183,15 +183,15 @@
             <a href="{% url 'proposal_list' %}" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Back to List</a>
             
             {% if user.is_faculty and proposal.faculty_author == user and proposal.status == 'PENDING_RECOMMENDATION' %}
-            <a href="{% url 'proposal_edit' proposal.pk %}" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-800">Edit</a>
+            <a href="{% url 'proposal_edit' proposal.pk %}" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-emerald-800">Edit</a>
             {% endif %}
             
             {% if user.is_admin and proposal.status == 'RECOMMENDED_APPROVAL' %}
-            <a href="{% url 'proposal_review' proposal.pk %}" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">Review & Decide</a>
+            <a href="{% url 'proposal_review' proposal.pk %}" class="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">Review & Decide</a>
             {% endif %}
             
             {% if user.is_admin and proposal.status == 'RECOMMENDED_REVISION' %}
-            <a href="{% url 'proposal_review' proposal.pk %}" class="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700">Review</a>
+            <a href="{% url 'proposal_review' proposal.pk %}" class="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">Review</a>
             {% endif %}
         </div>
     </div>
@@ -219,7 +219,7 @@
                 <!-- Header -->
                 <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-white flex-shrink-0 z-20">
                     <div class="flex items-center gap-4">
-                        <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shadow-sm">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shadow-sm">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                         </div>
                         <div>
@@ -241,7 +241,7 @@
                             </button>
                         </div>
                         
-                        <a :href="pdfUrl" download class="hidden sm:inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-bold rounded-xl hover:bg-blue-700 shadow-md transition-all">
+                        <a :href="pdfUrl" download class="hidden sm:inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white text-sm font-bold rounded-xl hover:bg-emerald-700 shadow-md transition-all">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                             Download
                         </a>
@@ -260,7 +260,7 @@
                         <div id="pdf-pages" x-show="!nativePreview"></div>
                         
                         <div x-show="loading" class="flex flex-col items-center justify-center py-20" x-cloak>
-                            <div class="w-12 h-12 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mb-4"></div>
+                            <div class="w-12 h-12 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin mb-4"></div>
                             <p class="text-slate-500 font-bold animate-pulse">Loading Document...</p>
                         </div>
                         

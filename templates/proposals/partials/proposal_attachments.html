@@ -38,7 +38,7 @@
                             {{ document.state_label }}
                         </span>
                         {% if document.required %}
-                        <span class="inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-100">Required</span>
+                        <span class="inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-100">Required</span>
                         {% else %}
                         <span class="inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold bg-slate-50 text-slate-500 border border-slate-200">Optional</span>
                         {% endif %}
@@ -55,7 +55,7 @@
                 {% if document.uploaded %}
                 <button type="button"
                         @click="$dispatch('open-document-preview', { url: '{{ document.file.url }}', title: '{{ document.label|escapejs }}' })"
-                        class="inline-flex items-center justify-center px-3 py-2 rounded-lg bg-blue-50 text-blue-700 text-xs font-extrabold hover:bg-blue-100">
+                        class="inline-flex items-center justify-center px-3 py-2 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-extrabold hover:bg-emerald-100">
                     Preview {{ document.label }}
                 </button>
                 <a href="{{ document.file.url }}" download class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200" title="Download {{ document.label }}">

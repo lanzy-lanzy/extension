@@ -5,11 +5,11 @@
 {% block content %}
 <div class="max-w-3xl mx-auto mt-4 mb-10">
     <div class="bg-white rounded-2xl shadow-card border border-slate-100 overflow-hidden relative">
-        <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-500 to-indigo-600"></div>
+        <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-emerald-500 to-emerald-600"></div>
         
         <div class="p-6 md:p-8">
             <div class="flex items-center gap-4 mb-8">
-                <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0">
+                <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0">
                     {% if record %}
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                     {% else %}
@@ -52,7 +52,7 @@
                     <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4 border-b border-slate-200 pb-2">Core Assignment</h3>
                     
                     <!-- Proposal Selection -->
-                    <div class="mb-5 bg-white rounded-lg p-2 border {% if form.proposal.errors %}border-red-300 ring-1 ring-red-300{% else %}border-slate-200 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500{% endif %} transition-all shadow-sm">
+                    <div class="mb-5 bg-white rounded-lg p-2 border {% if form.proposal.errors %}border-red-300 ring-1 ring-red-300{% else %}border-slate-200 focus-within:ring-2 focus-within:ring-emerald-500 focus-within:border-emerald-500{% endif %} transition-all shadow-sm">
                         <label for="{{ form.proposal.id_for_label }}" class="block text-xs font-bold text-slate-500 uppercase px-2 pt-1 mb-1">
                             {{ form.proposal.label }} <span class="text-red-500">*</span>
                         </label>
@@ -68,7 +68,7 @@
                     </div>
                     
                     <!-- Co-Researchers Selection -->
-                    <div class="bg-white rounded-lg p-2 border {% if form.co_researchers.errors %}border-red-300 ring-1 ring-red-300{% else %}border-slate-200 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500{% endif %} transition-all shadow-sm">
+                    <div class="bg-white rounded-lg p-2 border {% if form.co_researchers.errors %}border-red-300 ring-1 ring-red-300{% else %}border-slate-200 focus-within:ring-2 focus-within:ring-emerald-500 focus-within:border-emerald-500{% endif %} transition-all shadow-sm">
                         <label for="{{ form.co_researchers.id_for_label }}" class="block text-xs font-bold text-slate-500 uppercase px-2 pt-1 mb-1">
                             {{ form.co_researchers.label }}
                         </label>
@@ -90,11 +90,11 @@
                 <!-- Status & Timeline Section -->
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <!-- Status Selection -->
-                    <div class="md:col-span-1 border {% if form.status.errors %}border-red-300 bg-red-50/30 ring-1 ring-red-300{% else %}border-slate-200 bg-white focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500{% endif %} rounded-xl p-3 transition-all shadow-sm">
+                    <div class="md:col-span-1 border {% if form.status.errors %}border-red-300 bg-red-50/30 ring-1 ring-red-300{% else %}border-slate-200 bg-white focus-within:ring-2 focus-within:ring-emerald-500 focus-within:border-emerald-500{% endif %} rounded-xl p-3 transition-all shadow-sm">
                         <label for="{{ form.status.id_for_label }}" class="block text-xs font-bold text-slate-500 uppercase mb-1.5 px-1 tracking-wider">
                             {{ form.status.label }} <span class="text-red-500">*</span>
                         </label>
-                        <select name="status" id="{{ form.status.id_for_label }}" class="w-full px-2 py-2 bg-slate-50 border border-slate-200 text-slate-800 font-bold text-sm rounded-lg focus:ring-0 focus:border-blue-500 cursor-pointer transition-colors" required>
+                        <select name="status" id="{{ form.status.id_for_label }}" class="w-full px-2 py-2 bg-slate-50 border border-slate-200 text-slate-800 font-bold text-sm rounded-lg focus:ring-0 focus:border-emerald-500 cursor-pointer transition-colors" required>
                             {% for value, label in form.status.field.choices %}
                                 <option value="{{ value }}" {% if form.status.value == value %}selected{% endif %}>{{ label }}</option>
                             {% endfor %}
@@ -106,7 +106,7 @@
                     
                     <div class="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <!-- Start Date -->
-                        <div class="border {% if form.start_date.errors %}border-red-300 bg-red-50/30 ring-1 ring-red-300{% else %}border-slate-200 bg-white focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500{% endif %} rounded-xl p-3 transition-all shadow-sm flex flex-col justify-center">
+                        <div class="border {% if form.start_date.errors %}border-red-300 bg-red-50/30 ring-1 ring-red-300{% else %}border-slate-200 bg-white focus-within:ring-2 focus-within:ring-emerald-500 focus-within:border-emerald-500{% endif %} rounded-xl p-3 transition-all shadow-sm flex flex-col justify-center">
                             <label for="{{ form.start_date.id_for_label }}" class="block text-xs font-bold text-slate-500 uppercase px-1 mb-1 tracking-wider flex items-center gap-1.5">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v11a2 2 0 002 2z"></path></svg>
                                 {{ form.start_date.label }} <span class="text-red-500">*</span>
@@ -118,7 +118,7 @@
                         </div>
                         
                         <!-- End Date -->
-                        <div class="border {% if form.end_date.errors %}border-red-300 bg-red-50/30 ring-1 ring-red-300{% else %}border-slate-200 bg-white focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500{% endif %} rounded-xl p-3 transition-all shadow-sm flex flex-col justify-center">
+                        <div class="border {% if form.end_date.errors %}border-red-300 bg-red-50/30 ring-1 ring-red-300{% else %}border-slate-200 bg-white focus-within:ring-2 focus-within:ring-emerald-500 focus-within:border-emerald-500{% endif %} rounded-xl p-3 transition-all shadow-sm flex flex-col justify-center">
                             <label for="{{ form.end_date.id_for_label }}" class="block text-xs font-bold text-slate-500 uppercase px-1 mb-1 tracking-wider flex items-center gap-1.5">
                                 <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                                 {{ form.end_date.label }}
@@ -166,7 +166,7 @@
                 </div>
                 
                 <!-- Description Section -->
-                <div class="bg-white border {% if form.output_description.errors %}border-red-300 ring-1 ring-red-300 bg-red-50/30{% else %}border-slate-200 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500{% endif %} rounded-xl p-4 transition-all shadow-sm">
+                <div class="bg-white border {% if form.output_description.errors %}border-red-300 ring-1 ring-red-300 bg-red-50/30{% else %}border-slate-200 focus-within:ring-2 focus-within:ring-emerald-500 focus-within:border-emerald-500{% endif %} rounded-xl p-4 transition-all shadow-sm">
                     <label for="{{ form.output_description.id_for_label }}" class="block text-xs font-bold text-slate-500 uppercase px-1 mb-2 tracking-wider">
                         {{ form.output_description.label }}
                     </label>
@@ -177,15 +177,15 @@
                 </div>
                 
                 <!-- External Publication -->
-                <div class="bg-white border {% if form.publication_link.errors %}border-red-300 ring-1 ring-red-300 bg-red-50/30{% else %}border-slate-200 focus-within:ring-2 focus-within:ring-purple-500 focus-within:border-purple-500{% endif %} rounded-xl p-4 md:p-5 flex flex-col md:flex-row md:items-center gap-4 transition-all shadow-sm group">
-                    <div class="flex-shrink-0 w-10 h-10 bg-purple-50 rounded-full flex items-center justify-center text-purple-600 group-focus-within:bg-purple-600 group-focus-within:text-white transition-colors">
+                <div class="bg-white border {% if form.publication_link.errors %}border-red-300 ring-1 ring-red-300 bg-red-50/30{% else %}border-slate-200 focus-within:ring-2 focus-within:ring-emerald-500 focus-within:border-emerald-500{% endif %} rounded-xl p-4 md:p-5 flex flex-col md:flex-row md:items-center gap-4 transition-all shadow-sm group">
+                    <div class="flex-shrink-0 w-10 h-10 bg-emerald-50 rounded-full flex items-center justify-center text-emerald-600 group-focus-within:bg-emerald-600 group-focus-within:text-white transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>
                     </div>
                     <div class="flex-grow w-full">
                         <label for="{{ form.publication_link.id_for_label }}" class="block text-xs font-bold text-slate-500 uppercase mb-1 tracking-wider">
                             {{ form.publication_link.label }}
                         </label>
-                        <input type="url" name="publication_link" id="{{ form.publication_link.id_for_label }}" value="{{ form.publication_link.value|default:'' }}" class="w-full px-0 py-1.5 bg-transparent border-0 border-b-2 border-slate-100 focus:border-purple-500 text-slate-800 text-sm focus:ring-0 placeholder:text-slate-300 transition-colors" placeholder="https://example.com/publication">
+                        <input type="url" name="publication_link" id="{{ form.publication_link.id_for_label }}" value="{{ form.publication_link.value|default:'' }}" class="w-full px-0 py-1.5 bg-transparent border-0 border-b-2 border-slate-100 focus:border-emerald-500 text-slate-800 text-sm focus:ring-0 placeholder:text-slate-300 transition-colors" placeholder="https://example.com/publication">
                         {% if form.publication_link.errors %}
                         <p class="text-xs text-red-600 font-bold mt-1.5">{{ form.publication_link.errors.0 }}</p>
                         {% endif %}
@@ -197,7 +197,7 @@
                     <a href="{% url 'research_list' %}" class="inline-flex justify-center items-center px-6 py-2.5 border border-slate-300 shadow-sm text-sm font-bold rounded-xl text-slate-700 bg-white hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-500 transition-all">
                         Cancel
                     </a>
-                    <button type="submit" class="inline-flex justify-center items-center px-8 py-2.5 border border-transparent shadow-md text-sm font-bold rounded-xl text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all transform hover:-translate-y-0.5">
+                    <button type="submit" class="inline-flex justify-center items-center px-8 py-2.5 border border-transparent shadow-md text-sm font-bold rounded-xl text-white bg-gradient-to-r from-emerald-600 to-emerald-600 hover:from-emerald-700 hover:to-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 transition-all transform hover:-translate-y-0.5">
                         {% if record %}
                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                         Save Changes

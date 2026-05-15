@@ -85,7 +85,15 @@ class NarrativeReport(models.Model):
     report_year = models.PositiveIntegerField(
         help_text="The year this report covers (e.g. 2024)"
     )
+    reporting_period_start = models.DateField(null=True, blank=True)
+    reporting_period_end = models.DateField(null=True, blank=True)
+    activities_conducted = models.TextField(blank=True)
+    beneficiaries_reached = models.PositiveIntegerField(default=0)
+    outcomes_achieved = models.TextField(blank=True)
+    challenges_encountered = models.TextField(blank=True)
+    next_quarter_plans = models.TextField(blank=True)
     narrative = models.TextField(
+        blank=True,
         help_text="Detailed narrative report of activities, achievements, and issues."
     )
     report_file = models.FileField(upload_to='extension/reports/', blank=True, null=True)
@@ -105,3 +113,17 @@ class NarrativeReport(models.Model):
 
     def __str__(self):
         return f"{self.get_quarter_display()} {self.report_year} - {self.extension_record.title}"
+
+    @property
+    def reporting_period_display(self):
+        if self.reporting_period_start and self.reporting_period_end:
+            return f"{self.reporting_period_start:%b %d, %Y} - {self.reporting_period_end:%b %d, %Y}"
+        if self.reporting_period_start:
+            return f"From {self.reporting_period_start:%b %d, %Y}"
+        if self.reporting_period_end:
+            return f"Until {self.reporting_period_end:%b %d, %Y}"
+        return f"{self.get_quarter_display()} {self.report_year}"
+
+    @property
+    def narrative_summary(self):
+        return self.activities_conducted or self.narrative

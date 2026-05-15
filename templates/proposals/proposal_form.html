@@ -46,13 +46,13 @@
     }
     .file-drop-zone:hover, .file-drop-zone.drag-over {
         background-image: url("data:image/svg+xml,%3csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3e%3crect width='100%25' height='100%25' fill='none' rx='16' ry='16' stroke='%233B82F6' stroke-width='2' stroke-dasharray='8%2c 8' stroke-dashoffset='0' stroke-linecap='square'/%3e%3c/svg%3e");
-        background-color: #eff6ff;
+        background-color: #ecfdf5;
     }
 
     input:focus, textarea:focus, select:focus {
         outline: none;
         box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
-        border-color: #3b82f6;
+        border-color: #10B981;
     }
 
     /* Hide default file input but keep it accessible */
@@ -84,7 +84,7 @@
                 </p>
             </div>
             <a href="{% url 'proposal_list' %}"
-               class="inline-flex items-center text-sm font-medium text-slate-500 hover:text-blue-600 transition-colors">
+               class="inline-flex items-center text-sm font-medium text-slate-500 hover:text-emerald-600 transition-colors">
                 <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
                 </svg>
@@ -97,7 +97,7 @@
     <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm mb-6">
         <div class="flex items-center justify-between relative">
             <div class="absolute top-1/2 left-0 right-0 h-0.5 bg-slate-100 -translate-y-1/2"></div>
-            <div class="absolute top-1/2 left-0 h-0.5 bg-blue-600 -translate-y-1/2 transition-all duration-500"
+            <div class="absolute top-1/2 left-0 h-0.5 bg-emerald-600 -translate-y-1/2 transition-all duration-500"
                  :style="`width: ${(currentStep - 1) * 50}%`"></div>
 
             <template x-for="step in steps" :key="step.id">
@@ -165,7 +165,7 @@
                          class="p-6 sm:p-8 space-y-6">
 
                         <div class="flex items-center gap-3 mb-2">
-                            <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                 </svg>
@@ -213,9 +213,10 @@
                                 {% endif %}
                             </div>
 
-                            <div x-show="projectStatus === 'COMPLETED'" x-cloak>
+                            <div x-show="projectStatus === 'ONGOING' || projectStatus === 'COMPLETED'" x-cloak>
                                 <label for="id_researchers" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                    <span x-text="proposalType === 'EXTENSION' ? 'Proponent/s' : 'Researcher/s'">Researcher/s</span> <span class="text-red-500">*</span>
+                                    <span x-text="participantLabel">Researcher/s</span>
+                                    <span x-show="projectStatus === 'COMPLETED'" class="text-red-500">*</span>
                                 </label>
                                 {{ form.researchers }}
                                 {% if form.researchers.errors %}
@@ -224,6 +225,7 @@
                                     {{ form.researchers.errors.0 }}
                                 </p>
                                 {% endif %}
+                                <p x-show="projectStatus === 'ONGOING'" class="text-xs text-slate-400 mt-1">Optional for ongoing proposals.</p>
                             </div>
 
                             <div x-show="projectStatus === 'COMPLETED'" x-cloak>
@@ -306,7 +308,7 @@
 
                             <div x-show="projectStatus === 'PUBLISHED'" x-cloak>
                                 <label for="id_authors" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                                    <span x-text="proposalType === 'EXTENSION' ? 'Proponent/s' : 'Researcher/s'">Researcher/s</span> <span class="text-red-500">*</span>
+                                    <span x-text="participantLabel">Researcher/s</span> <span class="text-red-500">*</span>
                                 </label>
                                 {{ form.authors }}
                                 {% if form.authors.errors %}
@@ -385,30 +387,47 @@
                         </div>
 
                         <div class="mt-6 rounded-2xl border border-emerald-100 bg-emerald-50/50 p-5">
-                            <div class="mb-4">
+                            <div class="mb-4 flex items-start justify-between gap-4">
                                 <h3 class="text-sm font-extrabold text-slate-800">Budget Information</h3>
+                                <p class="text-xs font-semibold text-slate-500" x-text="showFundingDetails ? 'Funding details enabled' : 'Funding details hidden'"></p>
                             </div>
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                            <div class="space-y-5">
                                 <div>
-                                    <label for="id_funded" class="block text-sm font-semibold text-slate-700 mb-1.5">Funded</label>
-                                    {{ form.funded }}
+                                    <span class="block text-sm font-semibold text-slate-700 mb-2">Funded</span>
+                                    <div class="flex flex-wrap gap-3">
+                                        {% for radio in form.funded %}
+                                        <label for="{{ radio.id_for_label }}"
+                                               class="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-400 hover:text-emerald-700">
+                                            {{ radio.tag }}
+                                            <span>{{ radio.choice_label }}</span>
+                                        </label>
+                                        {% endfor %}
+                                    </div>
                                     {% if form.funded.errors %}
                                     <p class="text-red-500 text-sm mt-1.5">{{ form.funded.errors.0 }}</p>
                                     {% endif %}
                                 </div>
-                                <div>
-                                    <label for="id_funded_by" class="block text-sm font-semibold text-slate-700 mb-1.5">Funded by</label>
-                                    {{ form.funded_by }}
-                                    {% if form.funded_by.errors %}
-                                    <p class="text-red-500 text-sm mt-1.5">{{ form.funded_by.errors.0 }}</p>
-                                    {% endif %}
-                                </div>
-                                <div>
-                                    <label for="id_amount_funded" class="block text-sm font-semibold text-slate-700 mb-1.5">Amount Funded</label>
-                                    {{ form.amount_funded }}
-                                    {% if form.amount_funded.errors %}
-                                    <p class="text-red-500 text-sm mt-1.5">{{ form.amount_funded.errors.0 }}</p>
-                                    {% endif %}
+
+                                <div x-show="showFundingDetails"
+                                     x-transition
+                                     x-cloak
+                                     class="grid grid-cols-1 md:grid-cols-2 gap-5 rounded-xl border border-emerald-100 bg-white/70 p-4">
+                                    <div>
+                                        <label for="id_funded_by" class="block text-sm font-semibold text-slate-700 mb-1.5">Funded by</label>
+                                        {{ form.funded_by }}
+                                        <p class="text-xs text-slate-400 mt-1">Funding organization or entity</p>
+                                        {% if form.funded_by.errors %}
+                                        <p class="text-red-500 text-sm mt-1.5">{{ form.funded_by.errors.0 }}</p>
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        <label for="id_amount_funded" class="block text-sm font-semibold text-slate-700 mb-1.5">Amount Funded</label>
+                                        {{ form.amount_funded }}
+                                        <p class="text-xs text-slate-400 mt-1">Enter 0.00 when the funded amount is not yet finalized.</p>
+                                        {% if form.amount_funded.errors %}
+                                        <p class="text-red-500 text-sm mt-1.5">{{ form.amount_funded.errors.0 }}</p>
+                                        {% endif %}
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -432,7 +451,7 @@
 
                         <div class="flex justify-end pt-4">
                             <button type="button" @click="validateStep1()"
-                                    class="inline-flex items-center px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition-all duration-200 shadow-sm hover:shadow focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                                    class="inline-flex items-center px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl transition-all duration-200 shadow-sm hover:shadow focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
                                 Continue to Details
                                 <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
@@ -510,7 +529,7 @@
                                 Back
                             </button>
                             <button type="button" @click="validateStep2()"
-                                    class="inline-flex items-center px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition-all duration-200 shadow-sm hover:shadow focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                                    class="inline-flex items-center px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl transition-all duration-200 shadow-sm hover:shadow focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
                                 Continue to Documents
                                 <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
@@ -544,7 +563,7 @@
                          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" x-show="projectStatus === 'ONGOING'">
                              <!-- Proposal Document -->
                              <div class="relative file-drop-zone rounded-2xl p-5 text-center group"
-                                  :class="(files.proposal_document ? 'bg-blue-50/60 border-blue-300' : 'bg-slate-50/60') + (isRequired('proposal_document') && !files.proposal_document ? ' ring-2 ring-red-300' : '')"
+                                  :class="(files.proposal_document ? 'bg-emerald-50/60 border-emerald-300' : 'bg-slate-50/60') + (isRequired('proposal_document') && !files.proposal_document ? ' ring-2 ring-red-300' : '')"
                                   x-data="{ hover: false }"
                                   @dragenter.prevent="hover = true"
                                   @dragleave.prevent="hover = false"
@@ -552,7 +571,7 @@
                                   @drop.prevent="handleDrop($event, 'proposal_document')"
                                   :class="hover && 'drag-over'">
 
-                                 <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center mx-auto mb-3 transition-transform group-hover:scale-110">
+                                 <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center mx-auto mb-3 transition-transform group-hover:scale-110">
                                      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                                      </svg>
@@ -561,7 +580,7 @@
                                  <p class="text-xs text-slate-400 mt-0.5 mb-3">PDF, DOC, DOCX</p>
 
                                  <div x-show="!files.proposal_document">
-                                     <button type="button" class="relative inline-flex items-center px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-600 hover:text-blue-600 hover:border-blue-300 hover:bg-blue-50 transition-all shadow-sm">
+                                     <button type="button" class="relative inline-flex items-center px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-600 hover:text-emerald-600 hover:border-emerald-300 hover:bg-emerald-50 transition-all shadow-sm">
                                          Choose file
                                          <input type="file" name="proposal_document" id="id_proposal_document"
                                                  class="hidden-file-input"
@@ -571,7 +590,7 @@
                                   </div>
                                   <div x-show="files.proposal_document">
                                       <div class="flex items-center justify-center gap-2">
-                                          <span class="text-xs font-medium text-blue-700 truncate max-w-[120px]" x-text="files.proposal_document.name"></span>
+                                          <span class="text-xs font-medium text-emerald-700 truncate max-w-[120px]" x-text="files.proposal_document ? files.proposal_document.name : ''"></span>
                                           <button type="button" @click="clearFile('proposal_document')" class="text-slate-400 hover:text-red-500 transition-colors">
                                               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                                           </button>
@@ -609,7 +628,7 @@
                                   </div>
                                   <div x-show="files.budget_pdf">
                                       <div class="flex items-center justify-center gap-2">
-                                          <span class="text-xs font-medium text-emerald-700 truncate max-w-[120px]" x-text="files.budget_pdf.name"></span>
+                                          <span class="text-xs font-medium text-emerald-700 truncate max-w-[120px]" x-text="files.budget_pdf ? files.budget_pdf.name : ''"></span>
                                           <button type="button" @click="clearFile('budget_pdf')" class="text-slate-400 hover:text-red-500 transition-colors">
                                               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                                           </button>
@@ -649,7 +668,7 @@
                                   </div>
                                   <div x-show="files.progress_report">
                                       <div class="flex items-center justify-center gap-2">
-                                          <span class="text-xs font-medium text-amber-700 truncate max-w-[120px]" x-text="files.progress_report.name"></span>
+                                          <span class="text-xs font-medium text-amber-700 truncate max-w-[120px]" x-text="files.progress_report ? files.progress_report.name : ''"></span>
                                           <button type="button" @click="clearFile('progress_report')" class="text-slate-400 hover:text-red-500 transition-colors">
                                               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                                           </button>
@@ -662,7 +681,7 @@
                          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" x-show="projectStatus === 'PRESENTED'">
                              <!-- Certificate of Appearance -->
                              <div class="relative file-drop-zone rounded-2xl p-5 text-center group"
-                                  :class="(files.certificate_of_appearance ? 'bg-cyan-50/60 border-cyan-300' : 'bg-slate-50/60') + (isRequired('certificate_of_appearance') && !files.certificate_of_appearance ? ' ring-2 ring-red-300' : '')"
+                                  :class="(files.certificate_of_appearance ? 'bg-emerald-50/60 border-emerald-300' : 'bg-slate-50/60') + (isRequired('certificate_of_appearance') && !files.certificate_of_appearance ? ' ring-2 ring-red-300' : '')"
                                   x-data="{ hover: false }"
                                   @dragenter.prevent="hover = true"
                                   @dragleave.prevent="hover = false"
@@ -670,7 +689,7 @@
                                   @drop.prevent="handleDrop($event, 'certificate_of_appearance')"
                                   :class="hover && 'drag-over'">
 
-                                 <div class="w-12 h-12 bg-cyan-100 text-cyan-600 rounded-xl flex items-center justify-center mx-auto mb-3 transition-transform group-hover:scale-110">
+                                 <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center mx-auto mb-3 transition-transform group-hover:scale-110">
                                      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                      </svg>
@@ -679,7 +698,7 @@
                                  <p class="text-xs text-slate-400 mt-0.5 mb-3">PDF, JPG, PNG</p>
 
                                   <div x-show="!files.certificate_of_appearance">
-                                      <button type="button" class="relative inline-flex items-center px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-600 hover:text-cyan-600 hover:border-cyan-300 hover:bg-cyan-50 transition-all shadow-sm">
+                                      <button type="button" class="relative inline-flex items-center px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-600 hover:text-emerald-600 hover:border-emerald-300 hover:bg-emerald-50 transition-all shadow-sm">
                                           Choose file
                                           <input type="file" name="certificate_of_appearance" id="id_certificate_of_appearance"
                                                  class="hidden-file-input"
@@ -689,7 +708,7 @@
                                   </div>
                                   <div x-show="files.certificate_of_appearance">
                                       <div class="flex items-center justify-center gap-2">
-                                          <span class="text-xs font-medium text-cyan-700 truncate max-w-[120px]" x-text="files.certificate_of_appearance.name"></span>
+                                          <span class="text-xs font-medium text-emerald-700 truncate max-w-[120px]" x-text="files.certificate_of_appearance ? files.certificate_of_appearance.name : ''"></span>
                                           <button type="button" @click="clearFile('certificate_of_appearance')" class="text-slate-400 hover:text-red-500 transition-colors">
                                               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                                           </button>
@@ -699,7 +718,7 @@
 
                              <!-- Certificate of Participation -->
                              <div class="relative file-drop-zone rounded-2xl p-5 text-center group"
-                                  :class="(files.certificate_of_participation ? 'bg-indigo-50/60 border-indigo-300' : 'bg-slate-50/60') + (isRequired('certificate_of_participation') && !files.certificate_of_participation ? ' ring-2 ring-red-300' : '')"
+                                  :class="(files.certificate_of_participation ? 'bg-emerald-50/60 border-emerald-300' : 'bg-slate-50/60') + (isRequired('certificate_of_participation') && !files.certificate_of_participation ? ' ring-2 ring-red-300' : '')"
                                   x-data="{ hover: false }"
                                   @dragenter.prevent="hover = true"
                                   @dragleave.prevent="hover = false"
@@ -707,7 +726,7 @@
                                   @drop.prevent="handleDrop($event, 'certificate_of_participation')"
                                   :class="hover && 'drag-over'">
 
-                                 <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-xl flex items-center justify-center mx-auto mb-3 transition-transform group-hover:scale-110">
+                                 <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center mx-auto mb-3 transition-transform group-hover:scale-110">
                                      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7 10l5 5 5-5"></path>
                                      </svg>
@@ -716,7 +735,7 @@
                                  <p class="text-xs text-slate-400 mt-0.5 mb-3">PDF, JPG, PNG</p>
 
                                   <div x-show="!files.certificate_of_participation">
-                                      <button type="button" class="relative inline-flex items-center px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-600 hover:text-indigo-600 hover:border-indigo-300 hover:bg-indigo-50 transition-all shadow-sm">
+                                      <button type="button" class="relative inline-flex items-center px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-600 hover:text-emerald-600 hover:border-emerald-300 hover:bg-emerald-50 transition-all shadow-sm">
                                           Choose file
                                           <input type="file" name="certificate_of_participation" id="id_certificate_of_participation"
                                                  class="hidden-file-input"
@@ -726,7 +745,7 @@
                                   </div>
                                   <div x-show="files.certificate_of_participation">
                                       <div class="flex items-center justify-center gap-2">
-                                          <span class="text-xs font-medium text-indigo-700 truncate max-w-[120px]" x-text="files.certificate_of_participation.name"></span>
+                                          <span class="text-xs font-medium text-emerald-700 truncate max-w-[120px]" x-text="files.certificate_of_participation ? files.certificate_of_participation.name : ''"></span>
                                           <button type="button" @click="clearFile('certificate_of_participation')" class="text-slate-400 hover:text-red-500 transition-colors">
                                               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                                           </button>
@@ -736,7 +755,7 @@
 
                               <!-- Abstract Document -->
                               <div class="relative file-drop-zone rounded-2xl p-5 text-center group"
-                                   :class="(files.abstract_document ? 'bg-cyan-50/60 border-cyan-300' : 'bg-slate-50/60') + (isRequired('abstract_document') && !files.abstract_document ? ' ring-2 ring-red-300' : '')"
+                                   :class="(files.abstract_document ? 'bg-emerald-50/60 border-emerald-300' : 'bg-slate-50/60') + (isRequired('abstract_document') && !files.abstract_document ? ' ring-2 ring-red-300' : '')"
                                    x-data="{ hover: false }"
                                    @dragenter.prevent="hover = true"
                                    @dragleave.prevent="hover = false"
@@ -744,7 +763,7 @@
                                    @drop.prevent="handleDrop($event, 'abstract_document')"
                                    :class="hover && 'drag-over'">
 
-                                 <div class="w-12 h-12 bg-cyan-100 text-cyan-600 rounded-xl flex items-center justify-center mx-auto mb-3 transition-transform group-hover:scale-110">
+                                 <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center mx-auto mb-3 transition-transform group-hover:scale-110">
                                      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                                      </svg>
@@ -753,7 +772,7 @@
                                  <p class="text-xs text-slate-400 mt-0.5 mb-3">PDF, DOCX</p>
 
                                   <div x-show="!files.abstract_document">
-                                      <button type="button" class="relative inline-flex items-center px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-600 hover:text-cyan-600 hover:border-cyan-300 hover:bg-cyan-50 transition-all shadow-sm">
+                                      <button type="button" class="relative inline-flex items-center px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-600 hover:text-emerald-600 hover:border-emerald-300 hover:bg-emerald-50 transition-all shadow-sm">
                                           Choose file
                                           <input type="file" name="abstract_document" id="id_abstract_document"
                                                  class="hidden-file-input"
@@ -763,7 +782,7 @@
                                   </div>
                                   <div x-show="files.abstract_document">
                                       <div class="flex items-center justify-center gap-2">
-                                          <span class="text-xs font-medium text-cyan-700 truncate max-w-[120px]" x-text="files.abstract_document.name"></span>
+                                          <span class="text-xs font-medium text-emerald-700 truncate max-w-[120px]" x-text="files.abstract_document ? files.abstract_document.name : ''"></span>
                                           <button type="button" @click="clearFile('abstract_document')" class="text-slate-400 hover:text-red-500 transition-colors">
                                               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                                           </button>
@@ -773,7 +792,7 @@
 
                              <!-- Conference Proceedings -->
                              <div class="relative file-drop-zone rounded-2xl p-5 text-center group"
-                                  :class="(files.conference_proceedings ? 'bg-pink-50/60 border-pink-300' : 'bg-slate-50/60') + (isRequired('conference_proceedings') && !files.conference_proceedings ? ' ring-2 ring-red-300' : '')"
+                                  :class="(files.conference_proceedings ? 'bg-emerald-50/60 border-emerald-300' : 'bg-slate-50/60') + (isRequired('conference_proceedings') && !files.conference_proceedings ? ' ring-2 ring-red-300' : '')"
                                   x-data="{ hover: false }"
                                   @dragenter.prevent="hover = true"
                                   @dragleave.prevent="hover = false"
@@ -781,7 +800,7 @@
                                   @drop.prevent="handleDrop($event, 'conference_proceedings')"
                                   :class="hover && 'drag-over'">
 
-                                 <div class="w-12 h-12 bg-pink-100 text-pink-600 rounded-xl flex items-center justify-center mx-auto mb-3 transition-transform group-hover:scale-110">
+                                 <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center mx-auto mb-3 transition-transform group-hover:scale-110">
                                      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h10M4 18h6"></path>
                                      </svg>
@@ -790,7 +809,7 @@
                                  <p class="text-xs text-slate-400 mt-0.5 mb-3">PDF</p>
 
                                   <div x-show="!files.conference_proceedings">
-                                      <button type="button" class="relative inline-flex items-center px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-600 hover:text-pink-600 hover:border-pink-300 hover:bg-pink-50 transition-all shadow-sm">
+                                      <button type="button" class="relative inline-flex items-center px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-600 hover:text-emerald-600 hover:border-emerald-300 hover:bg-emerald-50 transition-all shadow-sm">
                                           Choose file
                                           <input type="file" name="conference_proceedings" id="id_conference_proceedings"
                                                  class="hidden-file-input"
@@ -800,7 +819,7 @@
                                   </div>
                                   <div x-show="files.conference_proceedings">
                                       <div class="flex items-center justify-center gap-2">
-                                          <span class="text-xs font-medium text-pink-700 truncate max-w-[120px]" x-text="files.conference_proceedings.name"></span>
+                                          <span class="text-xs font-medium text-emerald-700 truncate max-w-[120px]" x-text="files.conference_proceedings ? files.conference_proceedings.name : ''"></span>
                                           <button type="button" @click="clearFile('conference_proceedings')" class="text-slate-400 hover:text-red-500 transition-colors">
                                               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                                           </button>
@@ -840,7 +859,7 @@
                                   </div>
                                   <div x-show="files.full_paper">
                                       <div class="flex items-center justify-center gap-2">
-                                          <span class="text-xs font-medium text-rose-700 truncate max-w-[120px]" x-text="files.full_paper.name"></span>
+                                          <span class="text-xs font-medium text-rose-700 truncate max-w-[120px]" x-text="files.full_paper ? files.full_paper.name : ''"></span>
                                           <button type="button" @click="clearFile('full_paper')" class="text-slate-400 hover:text-red-500 transition-colors">
                                               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                                           </button>
@@ -850,7 +869,7 @@
 
                              <!-- Certificate of Publication -->
                              <div class="relative file-drop-zone rounded-2xl p-5 text-center group"
-                                  :class="(files.certificate_of_publication ? 'bg-teal-50/60 border-teal-300' : 'bg-slate-50/60') + (isRequired('certificate_of_publication') && !files.certificate_of_publication ? ' ring-2 ring-red-300' : '')"
+                                  :class="(files.certificate_of_publication ? 'bg-emerald-50/60 border-emerald-300' : 'bg-slate-50/60') + (isRequired('certificate_of_publication') && !files.certificate_of_publication ? ' ring-2 ring-red-300' : '')"
                                   x-data="{ hover: false }"
                                   @dragenter.prevent="hover = true"
                                   @dragleave.prevent="hover = false"
@@ -858,7 +877,7 @@
                                   @drop.prevent="handleDrop($event, 'certificate_of_publication')"
                                   :class="hover && 'drag-over'">
 
-                                 <div class="w-12 h-12 bg-teal-100 text-teal-600 rounded-xl flex items-center justify-center mx-auto mb-3 transition-transform group-hover:scale-110">
+                                 <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center mx-auto mb-3 transition-transform group-hover:scale-110">
                                      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7 10l5 5 5-5"></path>
                                      </svg>
@@ -867,7 +886,7 @@
                                  <p class="text-xs text-slate-400 mt-0.5 mb-3">PDF, JPG, PNG</p>
 
                                   <div x-show="!files.certificate_of_publication">
-                                      <button type="button" class="relative inline-flex items-center px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-600 hover:text-teal-600 hover:border-teal-300 hover:bg-teal-50 transition-all shadow-sm">
+                                      <button type="button" class="relative inline-flex items-center px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-600 hover:text-emerald-600 hover:border-emerald-300 hover:bg-emerald-50 transition-all shadow-sm">
                                           Choose file
                                           <input type="file" name="certificate_of_publication" id="id_certificate_of_publication"
                                                  class="hidden-file-input"
@@ -877,7 +896,7 @@
                                   </div>
                                   <div x-show="files.certificate_of_publication">
                                       <div class="flex items-center justify-center gap-2">
-                                          <span class="text-xs font-medium text-teal-700 truncate max-w-[120px]" x-text="files.certificate_of_publication.name"></span>
+                                          <span class="text-xs font-medium text-emerald-700 truncate max-w-[120px]" x-text="files.certificate_of_publication ? files.certificate_of_publication.name : ''"></span>
                                           <button type="button" @click="clearFile('certificate_of_publication')" class="text-slate-400 hover:text-red-500 transition-colors">
                                               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                                           </button>
@@ -927,7 +946,7 @@
                 <!-- Project Status Selection Card -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
                     <h4 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
-                        <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
                         </svg>
                         Project Status
@@ -942,17 +961,17 @@
                 <!-- Status Info Banner -->
                 <div x-show="statusInfo" class="bg-white rounded-2xl border p-4"
                      :class="{
-                       'border-blue-100': projectStatus === 'ONGOING',
+                       'border-emerald-100': projectStatus === 'ONGOING',
                        'border-emerald-100': projectStatus === 'COMPLETED',
-                       'border-purple-100': projectStatus === 'PRESENTED',
+                       'border-emerald-100': projectStatus === 'PRESENTED',
                        'border-amber-100': projectStatus === 'PUBLISHED'
                      }">
                     <div class="flex items-center gap-3 mb-2">
                         <div class="w-8 h-8 rounded-lg flex items-center justify-center"
                              :class="{
-                               'bg-blue-100 text-blue-600': projectStatus === 'ONGOING',
+                               'bg-emerald-100 text-emerald-600': projectStatus === 'ONGOING',
                                'bg-emerald-100 text-emerald-600': projectStatus === 'COMPLETED',
-                               'bg-purple-100 text-purple-600': projectStatus === 'PRESENTED',
+                               'bg-emerald-100 text-emerald-600': projectStatus === 'PRESENTED',
                                'bg-amber-100 text-amber-600': projectStatus === 'PUBLISHED'
                              }">
                             <svg x-show="projectStatus === 'ONGOING'" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -970,9 +989,9 @@
                         </div>
                         <div>
                             <p class="text-sm font-semibold" :class="{
-                              'text-blue-800': projectStatus === 'ONGOING',
+                              'text-emerald-800': projectStatus === 'ONGOING',
                               'text-emerald-800': projectStatus === 'COMPLETED',
-                              'text-purple-800': projectStatus === 'PRESENTED',
+                              'text-emerald-800': projectStatus === 'PRESENTED',
                               'text-amber-800': projectStatus === 'PUBLISHED'
                             }">
                                 <span x-text="statusInfo?.label"></span>
@@ -980,9 +999,9 @@
                         </div>
                     </div>
                     <p class="text-xs" :class="{
-                      'text-blue-600': projectStatus === 'ONGOING',
+                      'text-emerald-600': projectStatus === 'ONGOING',
                       'text-emerald-600': projectStatus === 'COMPLETED',
-                      'text-purple-600': projectStatus === 'PRESENTED',
+                      'text-emerald-600': projectStatus === 'PRESENTED',
                       'text-amber-600': projectStatus === 'PUBLISHED'
                     }" x-text="statusInfo?.desc"></p>
                 </div>
@@ -991,7 +1010,7 @@
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
                     <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">Completion</h4>
                     <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                        <div class="h-full bg-blue-600 rounded-full transition-all duration-500"
+                        <div class="h-full bg-emerald-600 rounded-full transition-all duration-500"
                              :style="`width: ${completion}%`"></div>
                     </div>
                     <div class="flex justify-between mt-2">
@@ -1046,7 +1065,7 @@
 
                 <!-- Proposal Preview Card -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div class="h-2 bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500"></div>
+                    <div class="h-2 bg-gradient-to-r from-emerald-500 via-emerald-500 to-emerald-500"></div>
                     <div class="p-5">
                         <div class="flex items-center gap-2 mb-3">
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600"
@@ -1067,7 +1086,7 @@
 
                         <div class="mt-4 pt-3 border-t border-slate-100">
                             <div class="flex items-center gap-2">
-                                <div class="w-7 h-7 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-[10px]">
+                                <div class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center text-[10px]">
                                     {{ user.get_full_name|default:user.username|make_list|first|upper }}
                                 </div>
                                 <div class="min-w-0">
@@ -1095,9 +1114,9 @@ const REQUIRED_DOCS = {
 };
 
 const STATUS_INFO = {
-    'ONGOING': { label: 'Ongoing', icon: 'clock', color: 'blue', desc: 'Proposal document and budget file required' },
+    'ONGOING': { label: 'Ongoing', icon: 'clock', color: 'emerald', desc: 'Proposal document and budget file required' },
     'COMPLETED': { label: 'Completed', icon: 'check', color: 'emerald', desc: 'Progress Report/Terminal Report required (approved by R&E office after submission)' },
-    'PRESENTED': { label: 'Presented', icon: 'presentation', color: 'purple', desc: 'Certificate of Appearance, Certificate of Participation, Abstract Document, and Conference Proceedings required' },
+    'PRESENTED': { label: 'Presented', icon: 'presentation', color: 'emerald', desc: 'Certificate of Appearance, Certificate of Participation, Abstract Document, and Conference Proceedings required' },
     'PUBLISHED': { label: 'Published', icon: 'book', color: 'amber', desc: 'Full Paper and Certificate of Publication optional' }
 };
 
@@ -1134,6 +1153,7 @@ function proposalWizard() {
         proposalType: '',
         proposalTypeLabel: '',
         projectStatus: '',
+        fundedStatus: '',
         hasAbstractField: false,
         shakeTitle: false,
         shakeAbstract: false,
@@ -1175,6 +1195,20 @@ function proposalWizard() {
             return ['COMPLETED', 'PRESENTED', 'PUBLISHED'].includes(this.projectStatus);
         },
 
+        get participantLabel() {
+            if (this.proposalType === 'EXTENSION') return 'Proponent/s';
+            if (this.projectStatus === 'ONGOING') return 'Researcher/s';
+            return 'Researcher/s';
+        },
+
+        get participantPlaceholder() {
+            return `Enter ${this.participantLabel.toLowerCase()}`;
+        },
+
+        get showFundingDetails() {
+            return this.fundedStatus === 'True' || this.fundedStatus === 'true' || this.fundedStatus === true;
+        },
+
         get formHeaderTitle() {
             return (FORM_HEADER_CONTENT[this.projectStatus] || FORM_HEADER_CONTENT.ONGOING).title;
         },
@@ -1189,6 +1223,7 @@ initWizard() {
             const descEl = document.getElementById('id_full_description');
             const typeEl = document.getElementById('id_proposal_type');
             const statusEl = document.getElementById('id_project_status');
+            const fundedEls = document.querySelectorAll('input[name="funded"]');
 
             this.hasAbstractField = !!abstractEl;
 
@@ -1218,6 +1253,17 @@ initWizard() {
                     this.projectStatus = e.target.value;
                     this.validateDocuments();
                 });
+            }
+            if (fundedEls.length) {
+                const checkedFunded = Array.from(fundedEls).find((input) => input.checked);
+                this.fundedStatus = checkedFunded ? checkedFunded.value : '';
+                fundedEls.forEach((input) => {
+                    input.addEventListener('change', (e) => {
+                        this.fundedStatus = e.target.value;
+                        this.syncBudgetFields();
+                    });
+                });
+                this.syncBudgetFields();
             }
 
             setTimeout(() => {
@@ -1261,14 +1307,27 @@ initWizard() {
             this.validationErrors = missing;
         },
 
+        syncBudgetFields() {
+            const fundedByEl = document.getElementById('id_funded_by');
+            const amountEl = document.getElementById('id_amount_funded');
+
+            if (this.showFundingDetails) {
+                if (amountEl && !amountEl.value) amountEl.value = '0.00';
+                return;
+            }
+
+            if (fundedByEl) fundedByEl.value = '';
+            if (amountEl) amountEl.value = '';
+        },
+
         get canSubmit() {
             this.validateDocuments();
             return this.validationErrors.length === 0;
         },
 
         stepCircleClass(stepId) {
-            if (this.currentStep > stepId) return 'bg-blue-600 border-blue-600 text-white';
-            if (this.currentStep === stepId) return 'bg-white border-blue-600 text-blue-600 shadow-md shadow-blue-500/20 step-ring active';
+            if (this.currentStep > stepId) return 'bg-emerald-600 border-emerald-600 text-white';
+            if (this.currentStep === stepId) return 'bg-white border-emerald-600 text-emerald-600 shadow-md shadow-emerald-500/20 step-ring active';
             return 'bg-white border-slate-200 text-slate-400';
         },
 

@@ -21,7 +21,7 @@
         <h3 class="text-xl font-bold text-slate-800">No results found</h3>
         <p class="text-slate-500 mt-2 max-w-sm mx-auto">We couldn't find anything matching your search. Try different keywords or check for spelling errors.</p>
         <div class="mt-8">
-            <a href="{% url 'dashboard' %}" class="inline-flex items-center px-6 py-3 bg-blue-600 text-white font-bold rounded-xl shadow-md hover:bg-blue-700 transition-all">
+            <a href="{% url 'dashboard' %}" class="inline-flex items-center px-6 py-3 bg-emerald-600 text-white font-bold rounded-xl shadow-md hover:bg-emerald-700 transition-all">
                 Go to Dashboard
             </a>
         </div>
@@ -35,13 +35,13 @@
                 <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">Categories</h3>
                 <nav class="space-y-1">
                     {% if results.proposals %}
-                    <a href="#proposals" class="flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-blue-600 bg-blue-50">
+                    <a href="#proposals" class="flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-emerald-600 bg-emerald-50">
                         <span>Proposals</span>
                         <span class="text-xs">{{ results.proposals|length }}</span>
                     </a>
                     {% endif %}
                     {% if results.research %}
-                    <a href="#research" class="flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-indigo-600 hover:bg-slate-50">
+                    <a href="#research" class="flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium text-emerald-600 hover:bg-slate-50">
                         <span>Research</span>
                         <span class="text-xs">{{ results.research|length }}</span>
                     </a>
@@ -69,15 +69,15 @@
             {% if results.proposals %}
             <section id="proposals">
                 <h2 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-sm">P</div>
+                    <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-sm">P</div>
                     Proposals
                 </h2>
                 <div class="space-y-4">
                     {% for proposal in results.proposals %}
-                    <a href="{% url 'proposal_detail' proposal.pk %}" class="block bg-white border border-slate-200 p-5 rounded-2xl hover:border-blue-300 hover:shadow-md transition-all group">
+                    <a href="{% url 'proposal_detail' proposal.pk %}" class="block bg-white border border-slate-200 p-5 rounded-2xl hover:border-emerald-300 hover:shadow-md transition-all group">
                         <div class="flex justify-between items-start gap-4">
                             <div>
-                                <h3 class="text-lg font-bold text-slate-800 group-hover:text-blue-600 transition-colors">{{ proposal.title }}</h3>
+                                <h3 class="text-lg font-bold text-slate-800 group-hover:text-emerald-600 transition-colors">{{ proposal.title }}</h3>
                                 <p class="text-sm text-slate-500 mt-1 line-clamp-2">{{ proposal.abstract }}</p>
                                 <div class="flex items-center gap-4 mt-4 text-xs font-medium text-slate-500">
                                     <div class="flex items-center gap-1.5">
@@ -105,15 +105,15 @@
             {% if results.research %}
             <section id="research">
                 <h2 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-sm">R</div>
+                    <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-sm">R</div>
                     Research Records
                 </h2>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {% for research in results.research %}
-                    <a href="/research/{{ research.pk }}/" class="block bg-white border border-slate-200 p-5 rounded-2xl hover:border-indigo-300 hover:shadow-md transition-all group">
-                        <h3 class="font-bold text-slate-800 group-hover:text-indigo-600 transition-colors line-clamp-2 h-12">{{ research.proposal.title }}</h3>
+                    <a href="/research/{{ research.pk }}/" class="block bg-white border border-slate-200 p-5 rounded-2xl hover:border-emerald-300 hover:shadow-md transition-all group">
+                        <h3 class="font-bold text-slate-800 group-hover:text-emerald-600 transition-colors line-clamp-2 h-12">{{ research.proposal.title }}</h3>
                         <div class="mt-4 pt-4 border-t border-slate-50 flex items-center justify-between text-xs text-slate-500">
-                            <span class="font-semibold text-indigo-600 uppercase">{{ research.status }}</span>
+                            <span class="font-semibold text-emerald-600 uppercase">{{ research.status }}</span>
                             <span>{{ research.start_date|date:"M Y" }}</span>
                         </div>
                     </a>
@@ -142,7 +142,7 @@
                             </div>
                             <div class="flex items-center gap-3 self-start md:self-center">
                                 <span class="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-1 rounded">{{ extension.get_extension_type_display }}</span>
-                                <span class="w-2 h-2 rounded-full {% if extension.status == 'ONGOING' %}bg-blue-500 animate-pulse{% elif extension.status == 'COMPLETED' %}bg-emerald-500{% else %}bg-slate-300{% endif %}"></span>
+                                <span class="w-2 h-2 rounded-full {% if extension.status == 'ONGOING' %}bg-emerald-500 animate-pulse{% elif extension.status == 'COMPLETED' %}bg-emerald-500{% else %}bg-slate-300{% endif %}"></span>
                             </div>
                         </div>
                     </a>
@@ -167,7 +167,7 @@
                         <div class="min-w-0">
                             <h3 class="font-bold text-slate-800 truncate text-sm">{{ person.get_full_name|default:person.username }}</h3>
                             <p class="text-[11px] text-slate-500 uppercase font-semibold tracking-wider">{{ person.get_role_display }}</p>
-                            <p class="text-[11px] text-blue-600 truncate">{{ person.department|default:"General" }}</p>
+                            <p class="text-[11px] text-emerald-600 truncate">{{ person.department|default:"General" }}</p>
                         </div>
                     </div>
                     {% endfor %}

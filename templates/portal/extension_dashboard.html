@@ -8,11 +8,11 @@
     <div class="overflow-hidden rounded-lg border border-slate-800 bg-slate-950 shadow-soft">
         <div class="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <p class="text-xs font-semibold uppercase tracking-widest text-blue-200">Operational summary</p>
+                <p class="text-xs font-semibold uppercase tracking-widest text-emerald-200">Operational summary</p>
                 <h1 class="mt-1 text-2xl font-bold tracking-tight text-white">Extension Workspace</h1>
                 <p class="mt-1 max-w-2xl text-sm text-slate-300">Manage extension activities, delivery progress, and beneficiary reach with a formal operations view.</p>
             </div>
-            <a href="{% url 'extension_create' %}" class="inline-flex w-fit items-center rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-300/40">New Activity</a>
+            <a href="{% url 'extension_create' %}" class="inline-flex w-fit items-center rounded-md bg-emerald-600 px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-300/40">New Activity</a>
         </div>
     </div>
 
@@ -27,10 +27,10 @@
             <p class="mt-2 text-3xl font-bold tracking-tight text-slate-950">{{ planning_extension }}</p>
             <p class="mt-4 text-sm font-medium text-amber-700">Preparing activities</p>
         </div>
-        <div class="metric-card rounded-lg border border-slate-200 border-l-4 border-l-blue-600 bg-white p-5 shadow-sm">
+        <div class="metric-card rounded-lg border border-slate-200 border-l-4 border-l-emerald-600 bg-white p-5 shadow-sm">
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Ongoing</p>
             <p class="mt-2 text-3xl font-bold tracking-tight text-slate-950">{{ ongoing_extension }}</p>
-            <p class="mt-4 text-sm font-medium text-blue-700">Currently active</p>
+            <p class="mt-4 text-sm font-medium text-emerald-700">Currently active</p>
         </div>
         <div class="metric-card rounded-lg border border-slate-200 border-l-4 border-l-emerald-600 bg-white p-5 shadow-sm">
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Completed</p>
@@ -63,7 +63,7 @@
                         <td class="px-5 py-4">
                             <span class="inline-flex items-center rounded-md px-2.5 py-1 text-xs font-bold uppercase tracking-wide
                                 {% if ext.status == 'PLANNING' %}bg-amber-50 text-amber-700 ring-1 ring-amber-200
-                                {% elif ext.status == 'ONGOING' %}bg-blue-50 text-blue-700 ring-1 ring-blue-200
+                                {% elif ext.status == 'ONGOING' %}bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200
                                 {% elif ext.status == 'COMPLETED' %}bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200
                                 {% else %}bg-red-50 text-red-700 ring-1 ring-red-200{% endif %}">
                                 {{ ext.get_status_display }}
@@ -71,7 +71,7 @@
                         </td>
                         <td class="px-5 py-4 text-sm text-slate-600">{{ ext.beneficiary_count }}</td>
                         <td class="px-5 py-4 text-right">
-                            <a href="{% url 'extension_detail' ext.pk %}" class="text-sm font-semibold text-blue-700 hover:text-blue-800">View</a>
+                            <a href="{% url 'extension_detail' ext.pk %}" class="text-sm font-semibold text-emerald-700 hover:text-emerald-800">View</a>
                         </td>
                     </tr>
                     {% empty %}
